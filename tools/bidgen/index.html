@@ -5491,6 +5491,7 @@ function _aiLoadIntoBidGen(data) {
     // 9. Auto-save as invoice
     var docType = data.documentType || 'quote';
     var invoiceId = autoSaveInvoice(docType);
+    if (invoiceData.temporary[invoiceId]) autoPublishToPortal(invoiceData.temporary[invoiceId]);
 
     // 10. Scroll to top of form so user can review
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -5617,6 +5618,7 @@ function _aiSaveChangeOrder(originalInvoiceId, coText, coAmount, coDescription) 
             existingCO.scope = coDescription || existingCO.scope;
             existingCO.createdDate = new Date().toISOString();
             saveInvoiceToFirebase(existingCO);
+            autoPublishToPortal(existingCO);
             invRenderList();
             updateInvoiceStats();
             showNotification('Updated existing Change Order ' + existingCoId + ' (duplicate prevented)', 'info');
@@ -5664,6 +5666,7 @@ function _aiSaveChangeOrder(originalInvoiceId, coText, coAmount, coDescription) 
     // Save the CO as its own invoice
     invoiceData.temporary[coId] = changeOrder;
     saveInvoiceToFirebase(changeOrder);
+    autoPublishToPortal(changeOrder);
 
     invRenderList();
     updateInvoiceStats();
@@ -6890,6 +6893,10 @@ function autoPublishToPortal(invoice) {
     var isCO = invoice.type === 'change_order';
     // Self-match guard: only use originalAmount if it differs from the CO amount
     var origAmt = (invoice.originalAmount && invoice.originalAmount !== invoice.amount) ? invoice.originalAmount : 0;
+    if (isCO && !origAmt && invoice.originalInvoiceId) {
+        var origInv = invoiceData.permanent[invoice.originalInvoiceId] || invoiceData.temporary[invoice.originalInvoiceId];
+        if (origInv && origInv.amount !== invoice.amount) origAmt = origInv.amount || 0;
+    }
     var mkPct = invoice.materialsMarkup || 0;
     var portalData = {
         invoice: {
@@ -6931,7 +6938,17 @@ function autoPublishToPortal(invoice) {
         publishedBy: 'contractor',
         viewCount: 0
     };
-    db.ref('portal/' + hp + '/' + invoice.id).set(portalData).catch(function(e) {
+    // update(), not set(): republishing must not wipe the client's messages, views or signature
+    var portalRef = db.ref('portal/' + hp + '/' + invoice.id);
+    portalRef.update({ invoice: portalData.invoice, publishedAt: portalData.publishedAt, publishedBy: portalData.publishedBy }).then(function() {
+        portalRef.child('viewCount').transaction(function(c) { return c || 0; });
+        // Store the client link on the library record so it never depends on a manual Publish click
+        var sd = buildShareData(invoice);
+        if (!sd) return;
+        invoice.portalLink = { url: sd.portalUrl, publishedAt: portalData.publishedAt, viewCount: (invoice.portalLink && invoice.portalLink.viewCount) || 0 };
+        db.ref('invoices/' + hp + '/' + invoice.status + '/' + invoice.id + '/portalLink').set(invoice.portalLink);
+        invRenderList();
+    }).catch(function(e) {
         console.warn('[Portal] auto-publish failed:', e);
     });
 }

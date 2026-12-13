@@ -396,7 +396,7 @@ body { font-family:'Inter',-apple-system,sans-serif; background:var(--bg); color
                 <div class="ai-header">
                     <div class="ai-icon">🤖</div>
                     <h3>AI Invoice Mentor</h3>
-                    <span class="ai-badge">Gemini 2.5 Pro</span>
+                    <span class="ai-badge" id="aiEngineBadge">Gemini</span>
                 </div>
                 <div class="ai-actions">
                     <button class="ai-act" onclick="aiQuickAction('review')">✅ Review Invoice</button>
@@ -1773,5 +1773,11 @@ function esc(s) { return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&
 })();
 </script>
 <script src="model-picker.js"></script>
+<script>
+(function(){
+  function updateBadge(){var el=document.getElementById('aiEngineBadge');if(el&&window.getWattsModelLabel)el.textContent=window.getWattsModelLabel();}
+  updateBadge();document.addEventListener('watts:model-changed',updateBadge);
+})();
+</script>
 </body>
 </html>

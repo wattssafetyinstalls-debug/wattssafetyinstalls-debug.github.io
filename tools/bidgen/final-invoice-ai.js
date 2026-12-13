@@ -600,7 +600,7 @@ function injectHTML() {
 
   panel.innerHTML =
     '<div id="fai-hdr">' +
-      '<h4>🧾 <span>Final Invoice</span> AI Mentor <span class="fai-model">Gemini 2.5 Pro</span></h4>' +
+      '<h4>🧾 <span>Final Invoice</span> AI Mentor <span class="fai-model">' + (window.getWattsModelLabel ? window.getWattsModelLabel() : 'Gemini') + '</span></h4>' +
       '<div id="fai-hdr-btns">' +
         '<button class="fai-hbtn" id="fai-expand" title="Expand">⛶</button>' +
         '<button class="fai-hbtn" id="fai-clear" title="Clear chat">🗑</button>' +
@@ -614,6 +614,10 @@ function injectHTML() {
       '<button id="fai-send">➤</button>' +
     '</div>';
   document.body.appendChild(panel);
+  document.addEventListener('watts:model-changed', function() {
+    var el = panel.querySelector('.fai-model');
+    if (el && window.getWattsModelLabel) el.textContent = window.getWattsModelLabel();
+  });
 
   // Events
   document.getElementById('fai-close').addEventListener('click', togglePanel);

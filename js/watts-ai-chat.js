@@ -6,7 +6,7 @@
   'use strict';
 
   var PROXY = 'https://watts-ai-proxy.wattssafetyinstalls.workers.dev';
-  var MODEL = 'gemini-2.5-pro';
+  var MODEL = 'gemini-3.8-flash';
   var SESSION_KEY = 'watts-chat-session';
   var LEAD_KEY = 'watts-ai-leads';
 
@@ -358,7 +358,7 @@ display:flex;align-items:center;justify-content:center;transition:all .15s;flex-
       if (candidate.finishReason === 'SAFETY') {
         return "I appreciate you sharing that. I want to make sure I give you the best answer — can you tell me a bit more about your project? Or just call me at **(405) 410-6402** and we'll figure it out together.";
       }
-      // Handle Gemini 2.5 Pro thinking model — skip thought parts
+      // Handle Gemini thinking models — skip thought parts
       var parts = candidate.content && candidate.content.parts;
       if (!parts || parts.length===0) { console.error('[Watts Chat] No parts',candidate); throw new Error('Empty parts'); }
       var text = '';

@@ -118,7 +118,7 @@
 
 <div class="api-connected-banner">
     <div class="dot"></div>
-    <span><strong>AI Connected</strong> — Powered by Gemini 2.5 Pro via secure proxy</span>
+    <span><strong>AI Connected</strong> — Powered by <span id="aiEngineBadge">Gemini</span> via secure proxy</span>
 </div>
 
 <div class="tabs" id="tabBar">
@@ -559,7 +559,7 @@ async function callGemini(prompt, outputId, maxTokens = 2048) {
         }
 
         const data = await res.json();
-        // Gemini 2.5 Pro returns thought parts first — skip those, grab actual text
+        // Gemini thinking models return thought parts first — skip those, grab actual text
         const parts = data.candidates?.[0]?.content?.parts || [];
         let text = '';
         for (let i = 0; i < parts.length; i++) {
@@ -1197,5 +1197,11 @@ function clearAnalytics() {
 }
 </script>
 <script src="../bidgen/model-picker.js"></script>
+<script>
+(function(){
+  function updateBadge(){var el=document.getElementById('aiEngineBadge');if(el&&window.getWattsModelLabel)el.textContent=window.getWattsModelLabel();}
+  updateBadge();document.addEventListener('watts:model-changed',updateBadge);
+})();
+</script>
 </body>
 </html>

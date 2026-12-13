@@ -804,7 +804,7 @@ Please give me 20-30 items commonly used in TRADE_TYPE work, with realistic curr
             <div id="templateDrop" style="display:none;position:absolute;top:100%;left:0;right:0;z-index:999;background:#16213e;border:1px solid #2a3a5c;border-radius:8px;max-height:340px;overflow-y:auto;margin-top:4px;box-shadow:0 8px 24px rgba(0,0,0,0.4);"></div>
             <button id="templateMicBtn" onclick="toggleTemplateVoice()" style="white-space:nowrap;width:36px;min-width:36px;padding:0;display:flex;align-items:center;justify-content:center;font-size:16px;background:#1a2744;border:1px solid #2a3a5c;border-radius:6px;cursor:pointer;transition:all 0.2s;" title="Voice input">🎙</button>
             <button onclick="applySelectedTemplate()" style="white-space:nowrap">Apply</button>
-            <button onclick="aiSmartFill()" style="white-space:nowrap;background:linear-gradient(135deg,#8e44ad,#3498db);color:white;font-weight:700;" title="Describe any job and Gemini 2.5 Pro auto-fills everything">🤖 AI Fill</button>
+            <button onclick="aiSmartFill()" style="white-space:nowrap;background:linear-gradient(135deg,#8e44ad,#3498db);color:white;font-weight:700;" title="Describe any job and AI auto-fills everything">🤖 AI Fill</button>
         </div>
         <input type="hidden" id="templateSelect" value="">
     </div>
@@ -5755,10 +5755,10 @@ async function aiSendMessage() {
     typingDiv.style.cssText = 'color:#8e44ad;font-size:12px;padding:8px;font-style:italic;';
     typingDiv.id = 'aiTyping';
     var _typingStart = Date.now();
-    typingDiv.textContent = 'Gemini 2.5 Pro is thinking' + (sendFiles.length > 0 ? ' (processing ' + sendFiles.length + ' file' + (sendFiles.length > 1 ? 's' : '') + ')' : '') + '...';
+    typingDiv.textContent = (window.getWattsModelLabel ? window.getWattsModelLabel() : 'AI') + ' is thinking' + (sendFiles.length > 0 ? ' (processing ' + sendFiles.length + ' file' + (sendFiles.length > 1 ? 's' : '') + ')' : '') + '...';
     var _typingInterval = setInterval(function() {
         var s = Math.round((Date.now() - _typingStart) / 1000);
-        typingDiv.textContent = 'Gemini 2.5 Pro is thinking... ' + s + 's';
+        typingDiv.textContent = (window.getWattsModelLabel ? window.getWattsModelLabel() : 'AI') + ' is thinking... ' + s + 's';
     }, 1000);
     document.getElementById('aiChatLog').appendChild(typingDiv);
     document.getElementById('aiChatLog').scrollTop = document.getElementById('aiChatLog').scrollHeight;

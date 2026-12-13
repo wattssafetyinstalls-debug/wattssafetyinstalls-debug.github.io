@@ -560,7 +560,7 @@ html, body { height: 100%; background: var(--bg); color: var(--text); font-famil
                 <button class="btn-secondary" style="background:rgba(109,40,217,0.12);border-color:rgba(109,40,217,0.3);color:#a78bfa" onclick="publishContract()">🌐 Publish &amp; Send to Client</button>
                 <button class="btn-secondary" onclick="clearForm()">🗑️ Clear All</button>
               </div>
-              <div style="font-size:11px;color:var(--text3);text-align:center;margin-top:4px">AI uses Gemini 2.5 Pro · Legally informed, not legal advice</div>
+              <div style="font-size:11px;color:var(--text3);text-align:center;margin-top:4px">AI uses your selected engine · Legally informed, not legal advice</div>
             </div>
           </div>
           <button class="step-next" style="background:var(--bg3);border:1px solid var(--border);color:var(--text2);width:100%" onclick="switchTabByIndex(3)">← Back to Pricing</button>
@@ -1404,7 +1404,7 @@ function quickStart(desc) {
 }
 
 // ================================================================
-// AI DRAFT — calls Gemini 2.5 Pro for full structured output
+// AI DRAFT — calls Gemini for full structured output
 // ================================================================
 function aiDraftContract(descOverride) {
   var PROXY = 'https://watts-ai-proxy.wattssafetyinstalls.workers.dev';

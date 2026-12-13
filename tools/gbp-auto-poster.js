@@ -145,7 +145,7 @@ async function callGemini(prompt) {
   if (!candidate || !candidate.content || !candidate.content.parts) {
     throw new Error('Gemini returned no candidates: ' + res.data.substring(0, 300));
   }
-  // Gemini 2.5 Pro thinking model — skip thought parts, grab actual response
+  // Gemini thinking models — skip thought parts, grab actual response
   var text = '';
   for (var i = 0; i < candidate.content.parts.length; i++) {
     if (candidate.content.parts[i].thought) continue;

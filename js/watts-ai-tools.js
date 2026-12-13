@@ -2,13 +2,13 @@
  * Watts AI Public Tools v2 — Professional Embedded Widgets
  * 1. Project Estimator — multi-step: service → scope → location → details → AI estimate
  * 2. Service Advisor — guided diagnostic with detailed, structured AI recommendation
- * Both use Gemini 2.5 Flash via Cloudflare Worker proxy.
+ * Both use Gemini via Cloudflare Worker proxy.
  */
 (function () {
   'use strict';
 
   var PROXY = 'https://watts-ai-proxy.wattssafetyinstalls.workers.dev';
-  var MODEL = 'gemini-2.5-pro';
+  var MODEL = 'gemini-3.8-flash';
   var FORMSPREE = 'https://formspree.io/f/mjkjgrlb';
   var isSI = window.location.pathname.startsWith('/safety-installs');
 
@@ -122,7 +122,7 @@
   function callProxy(prompt, maxTokens, attempt) {
     attempt = attempt || 0;
     var MAX_RETRIES = 3;
-    var TIMEOUT_MS = 45000; // 45 seconds — Gemini 2.5 Flash thinks before responding
+    var TIMEOUT_MS = 45000; // 45 seconds — Gemini thinks before responding
     var body = {
       system_instruction: { parts: [{ text: SYS_INSTRUCTION }] },
       contents: [{ role: 'user', parts: [{ text: prompt }] }],
@@ -157,7 +157,7 @@
       if (!candidate) { console.error('[Watts AI] No candidates in response', d); throw new Error('No candidates'); }
       if (candidate.finishReason === 'SAFETY') { console.warn('[Watts AI] Safety filter triggered'); throw new Error('Safety filter'); }
 
-      // Handle Gemini 2.5 Flash thinking model — it may return multiple parts
+      // Handle Gemini thinking models — they may return multiple parts
       // The actual response text is in a part WITHOUT a "thought" property
       var parts = candidate.content && candidate.content.parts;
       if (!parts || parts.length === 0) { console.error('[Watts AI] No parts in response', candidate); throw new Error('Empty parts'); }

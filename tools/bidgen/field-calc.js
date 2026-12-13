@@ -1,7 +1,7 @@
 /**
  * Field Measurement Calculator — BidGen Trade Tool
  * Smart material calculator for flooring, drywall, trim, and more.
- * Powered by Gemini 2.5 Pro for cut optimization and install planning.
+ * Powered by Gemini for cut optimization and install planning.
  * 
  * Features:
  *   - Sheet vinyl/carpet/padding cut optimizer with roll widths
@@ -978,7 +978,7 @@
     };
 
     // ================================================================
-    // AI VISION CUT & INSTALL PLANNER (Gemini 2.5 Pro Vision)
+    // AI VISION CUT & INSTALL PLANNER (Gemini Vision)
     // ================================================================
     window.fcAIAnalyze = function() {
         var matType = document.getElementById('fcAIType').value;
@@ -1300,7 +1300,7 @@
             });
 
             var data = await res.json();
-            // Extract text — skip thought parts for Gemini 2.5 Pro
+            // Extract text — skip thought parts for Gemini thinking models
             var parts = (data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts) || [];
             var rawText = '';
             for (var pi = 0; pi < parts.length; pi++) {

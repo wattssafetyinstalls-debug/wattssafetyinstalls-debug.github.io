@@ -1,5 +1,5 @@
 /**
- * BidGen AI Assistant v2 — Gemini 2.5 Pro (Full Reasoning)
+ * BidGen AI Assistant v2 — Gemini via selectable model picker
  * Complete contractor mentor: pricing, materials, scope, codes, warranty,
  * manufacturer specs, step-by-step job guidance, estimate review.
  * Max output (65536 tokens), full reasoning chain, expandable UI.
@@ -715,7 +715,7 @@
 
     panel.innerHTML =
       '<div id="bgai-hdr">' +
-        '<h4>\uD83E\uDDE0 <span>BidGen</span> AI Mentor <span class="bgai-model">Gemini 2.5 Pro</span></h4>' +
+        '<h4>\uD83E\uDDE0 <span>BidGen</span> AI Mentor <span class="bgai-model">' + (window.getWattsModelLabel ? window.getWattsModelLabel() : 'Gemini') + '</span></h4>' +
         '<div id="bgai-hdr-btns">' +
           '<button class="bgai-hbtn" id="bgai-expand" title="Expand">\u26F6</button>' +
           '<button class="bgai-hbtn" id="bgai-clear" title="Clear chat">\uD83D\uDDD1</button>' +
@@ -729,6 +729,10 @@
         '<button id="bgai-send">\u27A4</button>' +
       '</div>';
     document.body.appendChild(panel);
+    document.addEventListener('watts:model-changed', function() {
+      var el = panel.querySelector('.bgai-model');
+      if (el && window.getWattsModelLabel) el.textContent = window.getWattsModelLabel();
+    });
 
     // Events
     document.getElementById('bgai-close').addEventListener('click', togglePanel);

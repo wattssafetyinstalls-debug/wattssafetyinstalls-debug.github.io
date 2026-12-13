@@ -1,5 +1,5 @@
 /**
- * Contract Builder AI Mentor — Gemini 2.5 Pro
+ * Contract Builder AI Mentor — Gemini via selectable model picker
  * Pocket lawyer for Justin Watts / Watts Safety Installs.
  * Drafts contracts, agreements, proposals, amendments — fast, practical, no hallucinations.
  */

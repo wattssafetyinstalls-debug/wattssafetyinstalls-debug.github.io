@@ -1,7 +1,7 @@
 /**
  * BidGen Quick Templates — 42 pre-built job templates
  * Searchable, categorized, with scope/notes/scopeTitle for full auto-fill.
- * AI Smart Fill uses Gemini 2.5 Pro for custom job descriptions.
+ * AI Smart Fill uses Gemini for custom job descriptions.
  */
 
 const JOB_TEMPLATES = {

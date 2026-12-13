@@ -271,7 +271,7 @@
         applyTemplateByKey(key);
     };
 
-    // ── AI SMART FILL — Gemini 2.5 Pro ──────────────────────────────
+    // ── AI SMART FILL — Gemini via selectable model picker ──────────
     window.aiSmartFill = function() {
         var searchInput = document.getElementById('templateSearch');
         var desc = searchInput ? searchInput.value.trim() : '';
@@ -284,7 +284,7 @@
         modal.id = 'aiSmartFillModal';
         modal.style.cssText = 'position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,0.7);display:flex;align-items:center;justify-content:center;padding:20px;';
         modal.innerHTML = '<div style="background:#16213e;border-radius:12px;padding:28px;max-width:520px;width:100%;box-shadow:0 12px 40px rgba(0,0,0,0.5);">' +
-            '<h3 style="margin:0 0 8px;color:#3498db;font-size:18px;">🤖 AI Smart Fill — Gemini 2.5 Pro + Web Search</h3>' +
+            '<h3 style="margin:0 0 8px;color:#3498db;font-size:18px;">🤖 AI Smart Fill — ' + (window.getWattsModelLabel ? window.getWattsModelLabel() : 'Gemini') + ' + Web Search</h3>' +
             '<p style="color:#a0a0a0;font-size:12px;margin:0 0 6px;">Describe the job in plain English. AI searches the web for <strong style="color:#4ade80">current material pricing</strong> (Menards, HD, Lowe\'s), uses <strong style="color:#f59e0b">real contractor jargon</strong>, and generates a complete bid-ready template.</p>' +
             '<p style="color:#71717a;font-size:10px;margin:0 0 12px;">Tip: Be specific — mention quantities, brands, sizes, room details, ADA requirements. The more detail, the better the template.</p>' +
             '<div style="position:relative;">' +
@@ -352,7 +352,7 @@
         var jobDesc = input.value.trim();
         var existingContext = gatherBidContext();
         status.style.display = 'block';
-        status.innerHTML = '<div style="text-align:center;color:#3498db;font-size:13px;"><div style="margin-bottom:8px;">⏳ Gemini 2.5 Pro is searching the web & generating your template...</div><div style="width:100%;height:3px;background:#0d1b2a;border-radius:2px;overflow:hidden;"><div style="width:60%;height:100%;background:linear-gradient(90deg,#8e44ad,#3498db);animation:pulse 1.5s ease infinite;border-radius:2px;"></div></div></div>';
+        status.innerHTML = '<div style="text-align:center;color:#3498db;font-size:13px;"><div style="margin-bottom:8px;">⏳ ' + (window.getWattsModelLabel ? window.getWattsModelLabel() : 'AI') + ' is searching the web & generating your template...</div><div style="width:100%;height:3px;background:#0d1b2a;border-radius:2px;overflow:hidden;"><div style="width:60%;height:100%;background:linear-gradient(90deg,#8e44ad,#3498db);animation:pulse 1.5s ease infinite;border-radius:2px;"></div></div></div>';
 
         var prompt = [
             'You are BidGen Template Generator for Watts Safety Installs / Watts ATP Contractor — a Nebraska Licensed General Contractor (#54690-25) based in Norfolk, NE.',

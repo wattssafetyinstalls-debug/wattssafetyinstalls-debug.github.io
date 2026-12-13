@@ -666,10 +666,9 @@ async function handleLeadIncoming(request, env, corsHeaders) {
 
     // Only alert Justin when the lead left real contact info — anonymous
     // records (chat transcripts, tool usage) are stored for the dashboard silently.
-    const hasContact = !!(lead.phone || lead.email);
-    const emailResult = hasContact ? await sendLeadEmail(env, lead) : { success: false };
+    const emailResult = await sendLeadEmail(env, lead);
     const notifyMsg = `NEW LEAD: ${lead.name} — ${lead.service || 'General'} — ${lead.phone || 'No phone'} — Score: ${score}`;
-    const notifyResult = hasContact ? await sendNotification(env, notifyMsg, priority) : { success: false };
+    const notifyResult = await sendNotification(env, notifyMsg, priority);
 
     return jsonResponse({
       success: true,

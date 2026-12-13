@@ -8,7 +8,7 @@
   'use strict';
 
   var PROXY = 'https://watts-ai-proxy.wattssafetyinstalls.workers.dev';
-  var MODEL = 'gemini-2.5-pro';
+  var MODEL = 'gemini-3.8-flash'; // fallback default; picker choice read per-request via getWattsModel()
   var TIMEOUT = 120000;
 
   /* ================================================================
@@ -179,15 +179,12 @@
     var requestBody = {
       contents: contents,
       generationConfig: {
-        temperature: 0.8,
-        maxOutputTokens: 65536,
-        topP: 0.95,
-        topK: 64
+        maxOutputTokens: 65536
       }
     };
     if (!isDocGen) requestBody.tools = [{ googleSearch: {} }];
 
-    return fetch(PROXY + '?model=' + MODEL, {
+    return fetch(PROXY + '?model=' + (window.getWattsModel ? window.getWattsModel() : MODEL), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       signal: controller.signal,

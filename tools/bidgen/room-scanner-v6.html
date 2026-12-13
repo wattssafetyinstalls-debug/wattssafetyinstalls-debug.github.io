@@ -955,9 +955,9 @@ window.liveAI=function(){
     say('Sending data to AI for live analysis...','ai');
     var prompt=buildAIPrompt();
     document.getElementById('statusText').textContent='🧠 AI analyzing...';
-    fetch('https://watts-ai-proxy.wattssafetyinstalls.workers.dev?model=gemini-2.5-pro',{
+    fetch('https://watts-ai-proxy.wattssafetyinstalls.workers.dev?model='+(window.getWattsModel?window.getWattsModel():'gemini-3.8-flash'),{
         method:'POST',headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({contents:[{role:'user',parts:[{text:prompt}]}],generationConfig:{maxOutputTokens:8192,temperature:0.3}})
+        body:JSON.stringify({contents:[{role:'user',parts:[{text:prompt}]}],generationConfig:{maxOutputTokens:8192}})
     }).then(function(r){return r.json();}).then(function(d){
         var ai='';try{ai=d.candidates[0].content.parts[0].text;}catch(e){ai='Error parsing.';}
         // Read it aloud (first 300 chars)
@@ -1051,9 +1051,9 @@ window.aiAnalysis=function(){
     var totalM=0;rooms.forEach(function(r){totalM+=r.measurements.length;});
     if(totalM===0){say('No data.','ai');return;}
     say('Sending to AI...','ai');
-    fetch('https://watts-ai-proxy.wattssafetyinstalls.workers.dev?model=gemini-2.5-pro',{
+    fetch('https://watts-ai-proxy.wattssafetyinstalls.workers.dev?model='+(window.getWattsModel?window.getWattsModel():'gemini-3.8-flash'),{
         method:'POST',headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({contents:[{role:'user',parts:[{text:buildAIPrompt()}]}],generationConfig:{maxOutputTokens:16384,temperature:0.3}})
+        body:JSON.stringify({contents:[{role:'user',parts:[{text:buildAIPrompt()}]}],generationConfig:{maxOutputTokens:16384}})
     }).then(function(r){return r.json();}).then(function(d){
         var ai='';try{ai=d.candidates[0].content.parts[0].text;}catch(e){ai='Error';}
         window._lastAI=ai;renderRes();say('Analysis complete.','ai');
@@ -1062,5 +1062,6 @@ window.aiAnalysis=function(){
 
 })();
 </script>
+<script src="model-picker.js"></script>
 </body>
 </html>

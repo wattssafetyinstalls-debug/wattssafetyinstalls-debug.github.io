@@ -1068,12 +1068,11 @@
         var body = {
             contents: [{ role: 'user', parts: parts }],
             generationConfig: {
-                maxOutputTokens: 32768,
-                temperature: 0.3
+                maxOutputTokens: 32768
             }
         };
 
-        fetch(PROXY + '?model=gemini-2.5-pro', {
+        fetch(PROXY + '?model=' + (window.getWattsModel ? window.getWattsModel() : 'gemini-3.8-flash'), {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(body)
@@ -1291,12 +1290,12 @@
         document.body.appendChild(loadingOverlay);
 
         try {
-            var res = await fetch(PROXY + '?model=gemini-2.5-pro', {
+            var res = await fetch(PROXY + '?model=' + (window.getWattsModel ? window.getWattsModel() : 'gemini-3.8-flash'), {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
                     contents: [{ role: 'user', parts: [{ text: prompt.join('\n') }] }],
-                    generationConfig: { temperature: 0.2, maxOutputTokens: 8192 }
+                    generationConfig: { maxOutputTokens: 8192 }
                 })
             });
 

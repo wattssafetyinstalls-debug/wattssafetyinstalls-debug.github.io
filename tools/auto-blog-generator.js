@@ -13,7 +13,7 @@ const https = require('https');
 
 const ROOT = path.resolve(__dirname, '..');
 const API_KEY = process.env.GEMINI_API_KEY;
-const MODEL = 'gemini-2.5-flash';
+const MODEL = 'gemini-3.5-flash-lite';
 
 if (!API_KEY) {
   console.error('ERROR: GEMINI_API_KEY environment variable not set');
@@ -100,7 +100,7 @@ function callGemini(prompt) {
     var url = 'https://generativelanguage.googleapis.com/v1beta/models/' + MODEL + ':generateContent?key=' + API_KEY;
     var body = JSON.stringify({
       contents: [{ role: 'user', parts: [{ text: prompt }] }],
-      generationConfig: { temperature: 0.8, maxOutputTokens: 2048, topP: 0.9 }
+      generationConfig: { maxOutputTokens: 2048 }
     });
 
     var parsed = new URL(url);

@@ -4023,7 +4023,7 @@ async function saveGeminiKey() {
         }
 
         // Step 3: Pick the best model — prefer flash models (fast + cheap + vision)
-        var preferred = ['gemini-2.0-flash', 'gemini-2.0-flash-lite', 'gemini-1.5-pro-latest', 'gemini-1.5-pro', 'gemini-1.5-flash-latest', 'gemini-1.5-flash', 'gemini-pro'];
+        var preferred = ['gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-4-argon'];
         var bestModel = '';
         for (var p = 0; p < preferred.length; p++) {
             if (usable.indexOf(preferred[p]) >= 0) {
@@ -4149,6 +4149,10 @@ async function scanRunOCR(imageData) {
     try {
         geminiKey = localStorage.getItem('gemini_api_key') || '';
         geminiModel = localStorage.getItem('gemini_model') || '';
+        // Saved model may be a retired one — force re-detect unless it's a current model
+        if (['gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-4-argon'].indexOf(geminiModel) < 0) {
+            geminiModel = '';
+        }
     } catch(e) {}
 
     console.log('Gemini key check:', geminiKey ? 'FOUND' : 'NOT FOUND', 'Model:', geminiModel || 'none');
@@ -4224,7 +4228,6 @@ async function scanWithGemini(imageData, apiKey, model, progText, progFill, prog
                     ]
                 }],
                 generationConfig: {
-                    temperature: 0.1,
                     maxOutputTokens: 4096
                 }
             })
@@ -4247,7 +4250,7 @@ async function scanWithGemini(imageData, apiKey, model, progText, progFill, prog
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
                         contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: mimeType, data: base64 } }] }],
-                        generationConfig: { temperature: 0.1, maxOutputTokens: 4096 }
+                        generationConfig: { maxOutputTokens: 4096 }
                     })
                 });
                 if (!response.ok) throw new Error('Retry failed: HTTP ' + response.status);
@@ -4622,7 +4625,7 @@ async function _buildVendorHTML(imageData) {
                     {text: prompt},
                     {inline_data:{mime_type:mime, data:base64}}
                 ]}],
-                generationConfig:{temperature:0.15, maxOutputTokens:30000}
+                generationConfig:{maxOutputTokens:30000}
             })
         });
         if (!res.ok) { console.warn('Gemini template build HTTP', res.status); return ''; }
@@ -5911,17 +5914,14 @@ async function aiSendMessage() {
         }
 
         // Use Cloudflare proxy — NO raw API key exposure
-        var response = await fetch('https://watts-ai-proxy.wattssafetyinstalls.workers.dev?model=gemini-2.5-pro', {
+        var response = await fetch('https://watts-ai-proxy.wattssafetyinstalls.workers.dev?model=' + (window.getWattsModel ? window.getWattsModel() : 'gemini-3.8-flash'), {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
                 contents: contents,
                 tools: [{ googleSearch: {} }],
                 generationConfig: {
-                    temperature: 0.8,
-                    maxOutputTokens: 65536,
-                    topP: 0.95,
-                    topK: 64
+                    maxOutputTokens: 65536
                 }
             })
         });
@@ -6992,6 +6992,7 @@ generateChangeOrder = function() {
 
 
 </script>
+<script src="model-picker.js"></script>
 <script src="templates.js"></script>
 <script src="template-engine.js" defer></script>
 <script src="bidgen-ai.js" defer></script>

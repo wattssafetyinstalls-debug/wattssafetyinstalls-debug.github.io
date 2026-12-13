@@ -1481,7 +1481,7 @@ function aiDraftContract(descOverride) {
     '}'
   ].join('\n');
 
-  fetch(PROXY + '?model=gemini-2.5-pro', {
+  fetch(PROXY + '?model=' + (window.getWattsModel ? window.getWattsModel() : 'gemini-3.8-flash'), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
@@ -1490,7 +1490,7 @@ function aiDraftContract(descOverride) {
         { role: 'model', parts: [{ text: 'Understood. I will return only valid JSON to fill the contract form. No hallucinations, no invented legal requirements. Ready.' }] },
         { role: 'user', parts: [{ text: 'Draft a contract for: ' + desc }] }
       ],
-      generationConfig: { temperature: 0.4, maxOutputTokens: 16384, topP: 0.9 }
+      generationConfig: { maxOutputTokens: 16384 }
     })
   })
   .then(function(r) { return r.json(); })
@@ -2189,6 +2189,7 @@ function deleteContractFromLibrary(contractId) {
 </style>
 
 <!-- CONTRACT AI MENTOR (loaded after page init) -->
+<script src="model-picker.js"></script>
 <script src="contract-ai.js" defer></script>
 
 </body>

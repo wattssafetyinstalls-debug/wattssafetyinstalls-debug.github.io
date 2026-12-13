@@ -130,11 +130,11 @@ function httpsRequest(options, body) {
 
 // ── CALL GEMINI ──
 async function callGemini(prompt) {
-  // Use gemini-2.5-flash — fast and available. Disable thinking to avoid token waste on simple posts.
-  var url = new URL('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' + GEMINI_KEY);
+  // Use gemini-3.5-flash-lite — fast and cheap for simple posts.
+  var url = new URL('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=' + GEMINI_KEY);
   var body = JSON.stringify({
     contents: [{ role: 'user', parts: [{ text: prompt }] }],
-    generationConfig: { temperature: 0.85, maxOutputTokens: 2048, topP: 0.92, thinkingConfig: { thinkingBudget: 0 } }
+    generationConfig: { maxOutputTokens: 2048 }
   });
   var res = await httpsRequest({
     hostname: url.hostname, path: url.pathname + url.search, method: 'POST',

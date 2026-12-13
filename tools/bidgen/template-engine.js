@@ -405,16 +405,14 @@
             { role: 'user', parts: [{ text: prompt }] }
         ];
 
-        fetch(PROXY + '?model=gemini-2.5-pro', {
+        fetch(PROXY + '?model=' + (window.getWattsModel ? window.getWattsModel() : 'gemini-3.8-flash'), {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
                 contents: contents,
                 tools: [{ googleSearch: {} }],
                 generationConfig: {
-                    temperature: 0.4,
-                    maxOutputTokens: 16384,
-                    topP: 0.9
+                    maxOutputTokens: 16384
                 }
             })
         })

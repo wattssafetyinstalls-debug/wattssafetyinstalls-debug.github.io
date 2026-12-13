@@ -485,7 +485,7 @@
 // ═══════════════════════════════════════════
 let API_KEY = 'proxy'; // API key managed securely by Cloudflare Worker proxy
 const PROXY_URL = 'https://watts-ai-proxy.wattssafetyinstalls.workers.dev';
-const GEMINI_MODEL = 'gemini-2.5-pro';
+const GEMINI_MODEL = 'gemini-3.8-flash'; // fallback default; picker choice read per-request via getWattsModel()
 
 const BRAND_INFO = {
     atp: {
@@ -543,12 +543,12 @@ async function callGemini(prompt, outputId, maxTokens = 2048) {
     el.innerHTML = '<div style="color:#555;text-align:center;padding:20px;">Generating...</div>';
 
     try {
-        const res = await fetch(`${PROXY_URL}?model=${GEMINI_MODEL}`, {
+        const res = await fetch(`${PROXY_URL}?model=${window.getWattsModel ? window.getWattsModel() : GEMINI_MODEL}`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
                 contents: [{ role: 'user', parts: [{ text: prompt }] }],
-                generationConfig: { temperature: 0.8, maxOutputTokens: maxTokens, topP: 0.9 },
+                generationConfig: { maxOutputTokens: maxTokens },
             }),
         });
 
@@ -1196,5 +1196,6 @@ function clearAnalytics() {
     loadAnalytics();
 }
 </script>
+<script src="../bidgen/model-picker.js"></script>
 </body>
 </html>

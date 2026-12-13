@@ -145,14 +145,21 @@ async function handleAIProxy(request, env, corsHeaders) {
     }
     
     const url = new URL(request.url);
-    const requestedModel = url.searchParams.get('model') || 'gemini-2.5-pro';
+
+    // Allowlist: only these models may be requested (blocks dead models and abuse of expensive/unrelated ones)
+    const ALLOWED_MODELS = ['gemini-4-argon', 'gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'];
+    let requestedModel = url.searchParams.get('model') || 'gemini-3.8-flash';
+    if (!ALLOWED_MODELS.includes(requestedModel)) {
+      console.error('[AI Proxy] Disallowed model requested:', requestedModel, '-> using gemini-3.8-flash');
+      requestedModel = 'gemini-3.8-flash';
+    }
 
     if (!body.contents || !Array.isArray(body.contents)) {
       return jsonResponse({ error: 'Invalid request format' }, 400, corsHeaders);
     }
 
-    // Model fallback chain: try requested model, then progressively older models
-    const modelsToTry = [requestedModel, 'gemini-1.5-pro', 'gemini-1.5-flash', 'gemini-1.0-pro'];
+    // Model fallback chain: try requested model, then progressively cheaper models
+    const modelsToTry = [...new Set([requestedModel, 'gemini-3.8-flash', 'gemini-3.5-flash-lite'])];
     let lastError = null;
 
     for (const model of modelsToTry) {
@@ -1106,13 +1113,13 @@ const GBP_GC_CRON = '0 16 * * 2,4,6'; // Tue/Thu/Sat — GC (Safety Installs) on
 const GBP_GC_TOPICS = GBP_TOPICS.filter(t => t.cat === 'si');
 
 async function gbpCallGemini(env, prompt) {
-  const url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' + env.GEMINI_API_KEY;
+  const url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=' + env.GEMINI_API_KEY;
   const res = await fetch(url, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       contents: [{ role: 'user', parts: [{ text: prompt }] }],
-      generationConfig: { temperature: 0.85, maxOutputTokens: 2048, topP: 0.92, thinkingConfig: { thinkingBudget: 0 } }
+      generationConfig: { maxOutputTokens: 2048 }
     })
   });
   const json = await res.json();

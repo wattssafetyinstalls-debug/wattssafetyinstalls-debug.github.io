@@ -12,6 +12,23 @@
   var FORMSPREE = 'https://formspree.io/f/mjkjgrlb';
   var isSI = window.location.pathname.startsWith('/safety-installs');
 
+  // ── LEAD CAPTURE ──
+  // Files estimator/advisor activity in the lead system + dashboard.
+  // Records without contact info are stored silently (the worker only
+  // emails/notifies when a phone or email is present).
+  function postToolLead(lead) {
+    try {
+      var ls = JSON.parse(localStorage.getItem('watts_leads') || '[]');
+      ls.push(lead);
+      localStorage.setItem('watts_leads', JSON.stringify(ls));
+    } catch (x) {}
+    fetch(PROXY + '/lead/incoming', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(lead)
+    }).catch(function() {});
+  }
+
   var TOWNS = ['Norfolk','Columbus','Fremont','Wayne','South Sioux City','West Point','Schuyler',
     'O\'Neill','Madison','Stanton','Pierce','Neligh','Albion','Humphrey','Wisner','Pender',
     'Tekamah','Oakland','Plainview','Tilden','Battle Creek','Sioux City, IA','Le Mars, IA','Onawa, IA','Other'];
@@ -57,7 +74,7 @@
       '<div id="' + widgetId + '-email-status"></div>';
   }
 
-  function bindEmailSend(widgetId, subject, bodyText) {
+  function bindEmailSend(widgetId, subject, bodyText, leadCtx) {
     var btn = document.getElementById(widgetId + '-email-btn');
     var inp = document.getElementById(widgetId + '-email-input');
     var status = document.getElementById(widgetId + '-email-status');
@@ -88,6 +105,17 @@
           status.innerHTML = '<p class="wai-email-sent"><i class="fas fa-check-circle"></i> Sent! Check your inbox.</p>';
           btn.style.display = 'none';
           inp.style.display = 'none';
+          // They asked for a copy by email — that's a real lead with contact info
+          postToolLead({
+            name: 'Website Visitor',
+            email: email,
+            service: (leadCtx && leadCtx.service) || '',
+            message: (leadCtx && leadCtx.message) || '',
+            source: 'ai-tool-email',
+            brand: isSI ? 'wsi' : 'atp',
+            page: window.location.pathname,
+            timestamp: new Date().toISOString()
+          });
         } else { throw new Error('Failed'); }
       }).catch(function() {
         status.innerHTML = '<p style="color:#dc2626;font-size:.82rem">Couldn\'t send — please try again or call (405) 410-6402.</p>';
@@ -447,7 +475,17 @@ box-shadow:0 2px 8px ' + B.c + '40;transition:all .25s}\
         var spinner = el.querySelector('.fa-cog');
         if (spinner) spinner.closest('div[style]').style.display = 'none';
         trackEvent('estimator_complete', { service: svcLabel, scope: state.scope, town: state.town, range: rangeStr });
-        bindEmailSend('wq', 'Your Project Estimate — ' + state.scope, formatted);
+        postToolLead({
+          name: 'Estimate Visitor',
+          service: svcLabel,
+          message: 'Scope: ' + state.scope + ' · Location: ' + loc + (state.details ? ' · Details: ' + state.details : '') + (rangeStr ? ' · Range shown: ' + rangeStr : ''),
+          source: 'estimate_tool',
+          brand: isSI ? 'wsi' : 'atp',
+          page: window.location.pathname,
+          timestamp: new Date().toISOString()
+        });
+        bindEmailSend('wq', 'Your Project Estimate — ' + state.scope, formatted,
+          { service: svcLabel, message: 'Requested emailed estimate copy — ' + state.scope + ' (' + loc + ')' + (rangeStr ? ' [' + rangeStr + ']' : '') });
         var restart = document.getElementById('wq-restart');
         if (restart) restart.addEventListener('click', function() {
           state = { service: null, scope: null, town: '', details: '', step: 0 };
@@ -468,7 +506,17 @@ box-shadow:0 2px 8px ' + B.c + '40;transition:all .25s}\
             emailResultHtml('wq');
           result.classList.add('show');
           trackEvent('estimator_fallback', { service: svcLabel2, scope: state.scope, town: state.town });
-          bindEmailSend('wq', 'Your Project Estimate — ' + svcLabel2, result.innerHTML);
+          postToolLead({
+            name: 'Estimate Visitor',
+            service: svcLabel2,
+            message: 'Scope: ' + state.scope + ' · Location: ' + (state.town || 'Northeast Nebraska') + (state.details ? ' · Details: ' + state.details : '') + ' · (estimate fallback)',
+            source: 'estimate_tool',
+            brand: isSI ? 'wsi' : 'atp',
+            page: window.location.pathname,
+            timestamp: new Date().toISOString()
+          });
+          bindEmailSend('wq', 'Your Project Estimate — ' + svcLabel2, result.innerHTML,
+            { service: svcLabel2, message: 'Requested emailed estimate copy — ' + state.scope + ' (' + (state.town || 'Northeast Nebraska') + ')' });
         }
         var spinner = el.querySelector('.fa-cog');
         if (spinner) spinner.closest('div[style]').style.display = 'none';
@@ -683,7 +731,17 @@ box-shadow:0 2px 8px ' + B.c + '40;transition:all .25s}\
         var spinner = el.querySelector('.fa-magnifying-glass-chart');
         if (spinner) spinner.closest('div[style]').style.display = 'none';
         trackEvent('advisor_complete', { answers: answers.slice() });
-        bindEmailSend('wr', 'Your Service Recommendation', formatted);
+        postToolLead({
+          name: 'Advisor Visitor',
+          service: '',
+          message: 'Advisor answers: ' + answers.join(' | '),
+          source: 'service_advisor',
+          brand: isSI ? 'wsi' : 'atp',
+          page: window.location.pathname,
+          timestamp: new Date().toISOString()
+        });
+        bindEmailSend('wr', 'Your Service Recommendation', formatted,
+          { service: 'Service Advisor', message: 'Requested emailed recommendation — ' + answers.join(' | ') });
         var restart = document.getElementById('wr-restart');
         if (restart) restart.addEventListener('click', function() { answers = []; step = 0; render(); });
       }).catch(function() {
@@ -733,7 +791,17 @@ box-shadow:0 2px 8px ' + B.c + '40;transition:all .25s}\
             emailResultHtml('wr');
           result.classList.add('show');
           trackEvent('advisor_fallback', { answers: answers.slice(), recommendation: bestGuess });
-          bindEmailSend('wr', 'Your Service Recommendation', result.innerHTML);
+          postToolLead({
+            name: 'Advisor Visitor',
+            service: bestGuess,
+            message: 'Advisor answers: ' + answers.join(' | ') + ' · (recommendation fallback)',
+            source: 'service_advisor',
+            brand: isSI ? 'wsi' : 'atp',
+            page: window.location.pathname,
+            timestamp: new Date().toISOString()
+          });
+          bindEmailSend('wr', 'Your Service Recommendation', result.innerHTML,
+            { service: 'Service Advisor', message: 'Requested emailed recommendation — ' + answers.join(' | ') });
         }
         var spinner = el.querySelector('.fa-magnifying-glass-chart');
         if (spinner) spinner.closest('div[style]').style.display = 'none';

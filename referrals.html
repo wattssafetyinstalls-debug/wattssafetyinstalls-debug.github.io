@@ -404,6 +404,45 @@
     document.getElementById('current-year').textContent = new Date().getFullYear();
     document.getElementById('referralForm').addEventListener('submit', function(e) {
         e.preventDefault();
+        var fd = new FormData(this);
+        var lead = {
+            name: fd.get('referralName') || '',
+            phone: fd.get('referralPhone') || '',
+            email: fd.get('referralEmail') || '',
+            service: fd.get('serviceInterest') || '',
+            message: 'Referred by ' + (fd.get('referrerName') || '') +
+                     ' (' + (fd.get('referrerPhone') || '') + (fd.get('referrerEmail') ? ', ' + fd.get('referrerEmail') : '') + ')' +
+                     (fd.get('additionalInfo') ? '\n' + fd.get('additionalInfo') : ''),
+            source: 'referral_form',
+            brand: 'atp',
+            page: window.location.pathname,
+            referrer: document.referrer || '',
+            timestamp: new Date().toISOString()
+        };
+        try {
+            var ls = JSON.parse(localStorage.getItem('watts_leads') || '[]');
+            ls.push(lead);
+            localStorage.setItem('watts_leads', JSON.stringify(ls));
+        } catch (x) {}
+        fetch('https://watts-ai-proxy.wattssafetyinstalls.workers.dev/lead/incoming', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(lead)
+        }).catch(function() {
+            fetch('https://formspree.io/f/mjkjgrlb', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    _subject: 'New Referral Lead — Watts ATP Contractor',
+                    name: lead.name,
+                    phone: lead.phone || 'Not provided',
+                    service: lead.service,
+                    message: lead.message,
+                    source: 'referral_form',
+                    page: lead.page
+                })
+            }).catch(function() {});
+        });
         alert('Thank you for your referral! We will contact you shortly to confirm your referral rewards.');
         this.reset();
         if (typeof gtag === 'function') {

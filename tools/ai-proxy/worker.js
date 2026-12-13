@@ -505,8 +505,9 @@ async function sendSMSviaEmail(message) {
 async function sendNotification(env, message, priority) {
   const results = { sms: false, email: false, queued: false };
 
-  // 1. Send real SMS via AT&T email-to-SMS gateway (MailChannels)
-  results.sms = await sendSMSviaEmail(message);
+  // 1. SMS disabled — AT&T retired its email-to-SMS gateway and the free
+  //    MailChannels relay for Workers ended; every call was failing silently.
+  // results.sms = await sendSMSviaEmail(message);
 
   // 2. Send email notification via Formspree
   try {
@@ -663,12 +664,12 @@ async function handleLeadIncoming(request, env, corsHeaders) {
     if (index.length > 500) index.length = 500;
     await env.CONTRACTS.put('lead_index', JSON.stringify(index), { expirationTtl: LEAD_TTL });
 
-    // === AUTOMATION: Email lead details to Justin via Formspree ===
-    const emailResult = await sendLeadEmail(env, lead);
-
-    // === AUTOMATION: Queue notification for dashboard ===
+    // Only alert Justin when the lead left real contact info — anonymous
+    // records (chat transcripts, tool usage) are stored for the dashboard silently.
+    const hasContact = !!(lead.phone || lead.email);
+    const emailResult = hasContact ? await sendLeadEmail(env, lead) : { success: false };
     const notifyMsg = `NEW LEAD: ${lead.name} — ${lead.service || 'General'} — ${lead.phone || 'No phone'} — Score: ${score}`;
-    const notifyResult = await sendNotification(env, notifyMsg, priority);
+    const notifyResult = hasContact ? await sendNotification(env, notifyMsg, priority) : { success: false };
 
     return jsonResponse({
       success: true,

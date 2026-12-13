@@ -981,19 +981,46 @@
             
             // Get form data
             const formData = new FormData(this);
-            const referralData = {
-                referrerName: formData.get('referrerName'),
-                referrerPhone: formData.get('referrerPhone'),
-                referrerEmail: formData.get('referrerEmail'),
-                referralName: formData.get('referralName'),
-                referralPhone: formData.get('referralPhone'),
-                referralEmail: formData.get('referralEmail'),
-                serviceInterest: formData.get('serviceInterest'),
-                additionalInfo: formData.get('additionalInfo')
+            const lead = {
+                name: formData.get('referralName') || '',
+                phone: formData.get('referralPhone') || '',
+                email: formData.get('referralEmail') || '',
+                service: formData.get('serviceInterest') || '',
+                message: 'Referred by ' + (formData.get('referrerName') || '') +
+                         ' (' + (formData.get('referrerPhone') || '') + (formData.get('referrerEmail') ? ', ' + formData.get('referrerEmail') : '') + ')' +
+                         (formData.get('additionalInfo') ? '\n' + formData.get('additionalInfo') : ''),
+                source: 'referral_form',
+                brand: 'wsi',
+                page: window.location.pathname,
+                referrer: document.referrer || '',
+                timestamp: new Date().toISOString()
             };
-            
-            // Here you would typically send this data to your server
-            // For now, we'll just show a success message
+
+            try {
+                const ls = JSON.parse(localStorage.getItem('watts_leads') || '[]');
+                ls.push(lead);
+                localStorage.setItem('watts_leads', JSON.stringify(ls));
+            } catch (x) {}
+            fetch('https://watts-ai-proxy.wattssafetyinstalls.workers.dev/lead/incoming', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(lead)
+            }).catch(function() {
+                fetch('https://formspree.io/f/mjkjgrlb', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        _subject: 'New Referral Lead — Watts Safety Installs',
+                        name: lead.name,
+                        phone: lead.phone || 'Not provided',
+                        service: lead.service,
+                        message: lead.message,
+                        source: 'referral_form',
+                        page: lead.page
+                    })
+                }).catch(function() {});
+            });
+
             alert('Thank you for your referral! We will contact you shortly to confirm your referral rewards.');
             this.reset();
             

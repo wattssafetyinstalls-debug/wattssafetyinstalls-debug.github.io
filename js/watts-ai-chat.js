@@ -288,7 +288,6 @@ display:flex;align-items:center;justify-content:center;transition:all .15s;flex-
     callAI(trimHist(hist), 0).then(function(reply) {
       typing(false); addMsg(reply,'b');
       hist.push({role:'model',parts:[{text:reply}]});
-      getLead(reply);
       if (lead.name && lead.phone) saveLead();
       saveSession();
       updateQuickReplies();
@@ -388,11 +387,16 @@ display:flex;align-items:center;justify-content:center;transition:all .15s;flex-
     });
   }
 
+  var BIZ_PHONE = '4054106402'; // never record our own number as the lead's
+  var BAD_NAMES = /^(?:I|A|The|My|It|We|He|She|So|Ok|Hi|Hey|Yes|No|Do|Is|Im|Watts|Assistant|Justin Watts)$/i;
+
+  // Only ever call this on USER messages — the AI's own replies mention
+  // our phone number and name and would poison the captured lead.
   function getLead(t) {
     var ph = t.match(/(\(?\d{3}\)?[\s.-]?\d{3}[\s.-]?\d{4})/);
-    if (ph) lead.phone=ph[1];
-    var nm = t.match(/(?:my name is|i'm|i am|this is|name:?|call me|it's|hey i'm|hey im|^\s*)([A-Z][a-z]{1,15}(?:\s[A-Z][a-z]{1,15})?)/i);
-    if (nm && nm[1].length > 1 && !/^(?:I|A|The|My|It|We|He|She|So|Ok|Hi|Hey|Yes|No|Do|Is|Im)$/i.test(nm[1])) lead.name=nm[1];
+    if (ph && ph[1].replace(/\D/g, '').slice(-10) !== BIZ_PHONE) lead.phone=ph[1];
+    var nm = t.match(/(?:my name is|i'm|i am|this is|name:?|call me|it's|hey i'm|hey im)\s+([A-Z][a-z]{1,15}(?:\s[A-Z][a-z]{1,15})?)/i);
+    if (nm && nm[1].length > 1 && !BAD_NAMES.test(nm[1])) lead.name=nm[1];
     var em = t.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);
     if (em) lead.email=em[0];
   }
@@ -432,6 +436,7 @@ display:flex;align-items:center;justify-content:center;transition:all .15s;flex-
   }
 
   function postLeadToWorker(e) {
+    transcriptSent = true; // conversation already sent — skip the unload beacon
     var payload = transcriptPayload('ai-chat');
     fetch(PROXY + '/lead/incoming', {
       method: 'POST',

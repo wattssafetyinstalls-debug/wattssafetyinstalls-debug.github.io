@@ -778,7 +778,13 @@
     document.getElementById('bgai-in').addEventListener('input', function() { autoSize(this); });
 
     document.getElementById('bgai-mic').addEventListener('click', function() {
-      if (_voiceOn) stopVoiceMode(); else startVoiceMode();
+      if (_voiceOn) { stopVoiceMode(); return; }
+      if (window.BidGenLive && window.BidGenLive.running()) { window.BidGenLive.stop(); return; }
+      if (window.BidGenLive && window.BidGenLive.supported()) {
+        window.BidGenLive.start(function() { startVoiceMode(); });
+      } else {
+        startVoiceMode();
+      }
     });
 
     // Quick action buttons
@@ -1178,6 +1184,21 @@
       trackUsage();
     }, 2000);
   }
+
+  // Hooks used by live-voice.js (Gemini Live session)
+  window.BidGenAI = {
+    addUserMsg: addUserMsg,
+    addBotMsg: addBotMsg,
+    status: _vstatus,
+    open: function() { if (!_open) togglePanel(); },
+    setMic: function(on) {
+      var m = document.getElementById('bgai-mic');
+      if (m) {
+        m.classList.toggle('live', !!on);
+        m.title = on ? 'Voice active — tap to stop' : 'Voice mode — talk, I answer out loud';
+      }
+    }
+  };
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', init);

@@ -1315,6 +1315,39 @@ async function handleGbpPostNow(request, env, corsHeaders) {
   }
 }
 
+// ROUTE: GET /live-token?pin=XXXX — ephemeral token for Gemini Live voice sessions.
+// Minted server-side so the API key never reaches the browser. Rate-limited per PIN.
+async function handleLiveToken(request, env, corsHeaders) {
+  const url = new URL(request.url);
+  const pin = (url.searchParams.get('pin') || '').trim();
+  if (pin.length < 4) {
+    return jsonResponse({ error: 'PIN required' }, 401, corsHeaders);
+  }
+  if (env.CONTRACTS) {
+    const rlKey = 'live_token:' + pin;
+    if (await env.CONTRACTS.get(rlKey)) {
+      return jsonResponse({ error: 'Slow down — try again in a moment' }, 429, corsHeaders);
+    }
+    await env.CONTRACTS.put(rlKey, '1', { expirationTtl: 45 });
+  }
+  const res = await fetch('https://generativelanguage.googleapis.com/v1alpha/auth_tokens?key=' + env.GEMINI_API_KEY, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      config: {
+        uses: 1,
+        expireTime: new Date(Date.now() + 30 * 60000).toISOString(),
+        newSessionExpireTime: new Date(Date.now() + 120000).toISOString()
+      }
+    })
+  });
+  const json = await res.json();
+  if (!res.ok || !json.name) {
+    return jsonResponse({ error: 'Token mint failed', detail: JSON.stringify(json).substring(0, 300) }, 502, corsHeaders);
+  }
+  return jsonResponse({ token: json.name }, 200, corsHeaders);
+}
+
 // ROUTE: GET /gbp/status?pin=XXXX — last run result
 async function handleGbpStatus(request, env, corsHeaders) {
   const url = new URL(request.url);
@@ -1385,6 +1418,9 @@ export default {
     }
     if (path === '/gbp/status') {
       return handleGbpStatus(request, env, corsHeaders);
+    }
+    if (path === '/live-token') {
+      return handleLiveToken(request, env, corsHeaders);
     }
 
     // Default: AI proxy (existing behavior)

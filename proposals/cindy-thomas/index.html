@@ -205,6 +205,9 @@ footer .sep{color:#475569;margin:0 7px}
   </div>
 </div>
 
+<!-- shared-picks banner (only shows when opened from a picks link) -->
+<div id="sharedBar" hidden style="background:#1e3a8a;color:#dbeafe;font:600 13px 'Inter';text-align:center;padding:9px 16px">You're viewing a <b style="color:#fff">shared pick-list</b> — the selections below were made on someone else's device and sent via link.</div>
+
 <!-- ================= HERO ================= -->
 <header class="hero">
   <div class="wrap">
@@ -320,6 +323,7 @@ footer .sep{color:#475569;margin:0 7px}
     <div class="count" id="pickCount">0 picks <span>— tap “＋ Pick” on options above</span></div>
     <div class="sub" id="pickSub" hidden>≈ $0 <small>materials est.</small></div>
     <div class="acts">
+      <button class="abtn ghost" id="shareBtn" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>Picks link</button>
       <button class="abtn ghost" id="reviewBtn" disabled>Review my picks</button>
       <button class="abtn main" id="emailBtn" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>Email My Selections</button>
     </div>
@@ -341,6 +345,7 @@ footer .sep{color:#475569;margin:0 7px}
     <div class="panel-acts">
       <button class="bigbtn primary" id="emailBtn2"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>Email My Selections to Justin</button>
       <button class="bigbtn ghost2" id="copyPicks"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Copy My Selections</button>
+      <button class="bigbtn ghost2" id="shareBtn2"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>Copy Link With My Picks</button>
     </div>
   </div></div>
 </div>
@@ -500,7 +505,7 @@ document.addEventListener("change", e => {
       if (other !== cb && other.checked) { other.checked = false; other.closest(".card").classList.remove("picked"); }
     });
     cb.closest(".card").classList.add("picked");
-    picked.set(cat, { room:cb.dataset.room, ci:+cb.dataset.ci, oi:+cb.dataset.oi });
+    picked.set(cat, { room:cb.dataset.room, ci:+cb.dataset.ci, oi:+cb.dataset.oi, oid:cb.id });
   } else {
     cb.closest(".card").classList.remove("picked");
     picked.delete(cat);
@@ -520,7 +525,8 @@ function syncTray(){
     : `0 picks <span>— tap “＋ Pick” on options above</span>`;
   tray.sub.hidden = n===0;
   if (n) tray.sub.innerHTML = `≈ ${fmt(total)} <small>materials est.</small>`;
-  tray.review.disabled = tray.email.disabled = $("#emailBtn2").disabled = n===0;
+  tray.review.disabled = tray.email.disabled = $("#emailBtn2").disabled = $("#shareBtn").disabled = $("#shareBtn2").disabled = n===0;
+  try{ localStorage.setItem("wsi-picks-"+location.pathname, JSON.stringify([...picked.values()].map(p=>p.oid))); }catch(e){}
 }
 
 function picksText(){
@@ -621,6 +627,27 @@ function buildEmailHtml(){
 }
 
 /* ===== wire up utility buttons ===== */
+/* ===== share link with picks baked in ===== */
+function picksLink(){ return PAGE.liveUrl + "#picks=" + [...picked.values()].map(p=>p.oid).join(","); }
+async function sharePicks(){
+  await copyText(picksLink());
+  toast("Link copied — send it to Justin and he'll see your picks checked");
+}
+$("#shareBtn").onclick = sharePicks;
+$("#shareBtn2").onclick = sharePicks;
+
+/* ===== restore picks: shared link (hash) wins, else own saved picks ===== */
+function restorePicks(){
+  let ids = [];
+  const m = location.hash.match(/picks=([a-z0-9\-,]+)/i);
+  if (m && m[1]){ ids = m[1].split(","); document.getElementById("sharedBar").hidden = false; }
+  else { try{ ids = JSON.parse(localStorage.getItem("wsi-picks-"+location.pathname)||"[]"); }catch(e){} }
+  ids.forEach(id => {
+    const cb = document.getElementById(id);
+    if (cb && !cb.checked){ cb.checked = true; cb.dispatchEvent(new Event("change",{bubbles:true})); }
+  });
+}
+
 $("#copyEmail").onclick = async () => {
   const html = buildEmailHtml();
   const mode = await copyHtml(html, "Product lookbook for " + PAGE.client + ": " + PAGE.liveUrl);
@@ -630,6 +657,7 @@ $("#copySms").onclick = async () => { await copyText(PAGE.sms); toast("SMS text 
 $("#copyPicks").onclick = async () => { await copyText(picksText()); toast("Picks copied — paste anywhere"); };
 
 document.getElementById("yr").textContent = new Date().getFullYear();
+restorePicks();
 syncTray();
 </script>
 </body>

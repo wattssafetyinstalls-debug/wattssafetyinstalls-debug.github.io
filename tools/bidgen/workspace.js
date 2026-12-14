@@ -52,7 +52,6 @@
         '<a href="/tools/">Tools Hub</a>' +
       '</nav>' +
       '<div id="wsQuotesSlot"></div>' +
-      '<div id="watts-model-picker-slot" style="padding:10px 14px 0"></div>' +
       '<div class="ws-side-foot" id="wsSideFoot"></div>' +
     '</aside>' +
     '<main class="ws-main">' +
@@ -109,7 +108,6 @@
   app.insertBefore(shell, app.firstChild);
   app.appendChild(sheet);
   app.appendChild(bar);
-  if (window.mountWattsModelPicker) window.mountWattsModelPicker();
 
   // ---------- State ----------
   var body = document.body;

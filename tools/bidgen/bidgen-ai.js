@@ -715,7 +715,7 @@
 
     panel.innerHTML =
       '<div id="bgai-hdr">' +
-        '<h4>\uD83E\uDDE0 <span>BidGen</span> AI Mentor <span class="bgai-model">' + (window.getWattsModelLabel ? window.getWattsModelLabel() : 'Gemini') + '</span></h4>' +
+        '<h4>\uD83E\uDDE0 <span>BidGen</span> AI Mentor <span id="bgai-model-slot"></span>' + '</h4>' +
         '<div id="bgai-hdr-btns">' +
           '<button class="bgai-hbtn" id="bgai-expand" title="Expand">\u26F6</button>' +
           '<button class="bgai-hbtn" id="bgai-clear" title="Clear chat">\uD83D\uDDD1</button>' +
@@ -729,10 +729,18 @@
         '<button id="bgai-send">\u27A4</button>' +
       '</div>';
     document.body.appendChild(panel);
-    document.addEventListener('watts:model-changed', function() {
-      var el = panel.querySelector('.bgai-model');
-      if (el && window.getWattsModelLabel) el.textContent = window.getWattsModelLabel();
-    });
+    var mslot = panel.querySelector('#bgai-model-slot');
+    if (mslot) {
+      if (window.wattsModelSelectElement) {
+        mslot.appendChild(window.wattsModelSelectElement());
+      } else {
+        mslot.className = 'bgai-model';
+        mslot.textContent = 'Gemini';
+        document.addEventListener('watts:model-changed', function() {
+          if (window.getWattsModelLabel) mslot.textContent = window.getWattsModelLabel();
+        });
+      }
+    }
 
     // Events
     document.getElementById('bgai-close').addEventListener('click', togglePanel);

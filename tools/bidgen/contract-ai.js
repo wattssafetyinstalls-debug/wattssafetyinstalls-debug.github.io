@@ -564,7 +564,7 @@
 
     panel.innerHTML =
       '<div id="cai-hdr">' +
-        '<h4>⚖️ <span>Contract</span> AI <span class="cai-model">Pro</span></h4>' +
+        '<h4>⚖️ <span>Contract</span> AI <span id="cai-model-slot"></span></h4>' +
         '<div id="cai-hdr-btns">' +
           '<button class="cai-hbtn" id="cai-expand" title="Expand">⛶</button>' +
           '<button class="cai-hbtn" id="cai-clear" title="Clear chat">🗑</button>' +
@@ -581,6 +581,18 @@
         '<button id="cai-send">➤</button>' +
       '</div>';
     document.body.appendChild(panel);
+    var mslot = panel.querySelector('#cai-model-slot');
+    if (mslot) {
+      if (window.wattsModelSelectElement) {
+        mslot.appendChild(window.wattsModelSelectElement());
+      } else {
+        mslot.className = 'cai-model';
+        mslot.textContent = 'Gemini';
+        document.addEventListener('watts:model-changed', function() {
+          if (window.getWattsModelLabel) mslot.textContent = window.getWattsModelLabel();
+        });
+      }
+    }
 
     document.getElementById('cai-close').addEventListener('click', togglePanel);
     document.getElementById('cai-attach').addEventListener('click', function() {

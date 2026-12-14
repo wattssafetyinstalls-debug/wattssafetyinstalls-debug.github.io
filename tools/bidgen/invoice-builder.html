@@ -1772,10 +1772,11 @@ function esc(s) { return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&
 
 })();
 </script>
+<script>window.WATTS_NO_MODEL_PICKER = true;</script>
 <script src="model-picker.js"></script>
 <script>
 (function(){
-  function updateBadge(){var el=document.getElementById('aiEngineBadge');if(el&&window.getWattsModelLabel)el.textContent=window.getWattsModelLabel();}
+  function updateBadge(){var el=document.getElementById('aiEngineBadge');if(!el)return;if(window.wattsModelSelectElement){if(!el.querySelector('select')){el.textContent='';el.appendChild(window.wattsModelSelectElement());}}else if(window.getWattsModelLabel){el.textContent=window.getWattsModelLabel();}}
   updateBadge();document.addEventListener('watts:model-changed',updateBadge);
 })();
 </script>

@@ -84,7 +84,7 @@ function callAI(messages, attempt) {
 
   var contents = [];
   contents.push({ role: 'user', parts: [{ text: 'System Instructions:\n\n' + SYS }] });
-  contents.push({ role: 'model', parts: [{ text: 'Ready. I\\'m your Final Invoice AI Mentor — I generate complete, professional final invoices with full JSON data ready to load into the Final Invoice Builder. I will NEVER give incomplete responses.' }] });
+  contents.push({ role: 'model', parts: [{ text: 'Ready. I\'m your Final Invoice AI Mentor — I generate complete, professional final invoices with full JSON data ready to load into the Final Invoice Builder. I will NEVER give incomplete responses.' }] });
   for (var i = 0; i < messages.length; i++) {
     contents.push(messages[i]);
   }
@@ -600,7 +600,7 @@ function injectHTML() {
 
   panel.innerHTML =
     '<div id="fai-hdr">' +
-      '<h4>🧾 <span>Final Invoice</span> AI Mentor <span class="fai-model">' + (window.getWattsModelLabel ? window.getWattsModelLabel() : 'Gemini') + '</span></h4>' +
+      '<h4>🧾 <span>Final Invoice</span> AI Mentor <span id="fai-model-slot"></span>' + '</h4>' +
       '<div id="fai-hdr-btns">' +
         '<button class="fai-hbtn" id="fai-expand" title="Expand">⛶</button>' +
         '<button class="fai-hbtn" id="fai-clear" title="Clear chat">🗑</button>' +
@@ -610,14 +610,22 @@ function injectHTML() {
     '<div id="fai-acts">' + actBtns + '</div>' +
     '<div id="fai-msgs"></div>' +
     '<div id="fai-irow">' +
-      '<textarea id="fai-in" placeholder="Describe the final invoice you need... I\\'ll generate the complete JSON to load into the Final Invoice Builder" rows="1"></textarea>' +
+      '<textarea id="fai-in" placeholder="Describe the final invoice you need... I\'ll generate the complete JSON to load into the Final Invoice Builder" rows="1"></textarea>' +
       '<button id="fai-send">➤</button>' +
     '</div>';
   document.body.appendChild(panel);
-  document.addEventListener('watts:model-changed', function() {
-    var el = panel.querySelector('.fai-model');
-    if (el && window.getWattsModelLabel) el.textContent = window.getWattsModelLabel();
-  });
+  var mslot = panel.querySelector('#fai-model-slot');
+  if (mslot) {
+    if (window.wattsModelSelectElement) {
+      mslot.appendChild(window.wattsModelSelectElement());
+    } else {
+      mslot.className = 'fai-model';
+      mslot.textContent = 'Gemini';
+      document.addEventListener('watts:model-changed', function() {
+        if (window.getWattsModelLabel) mslot.textContent = window.getWattsModelLabel();
+      });
+    }
+  }
 
   // Events
   document.getElementById('fai-close').addEventListener('click', togglePanel);

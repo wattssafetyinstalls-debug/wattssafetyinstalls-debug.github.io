@@ -88,6 +88,31 @@
 
   window.mountWattsModelPicker = buildPicker;
 
+  // Compact <select> for embedding inside chat/mentor widget headers.
+  // Keeps itself in sync if another picker changes the model.
+  window.wattsModelSelectElement = function () {
+    var sel = document.createElement('select');
+    sel.setAttribute('aria-label', 'AI model');
+    sel.title = 'AI Engine';
+    sel.style.cssText =
+      'background:#14181f;color:#e8eaed;border:1px solid #3a4352;' +
+      'border-radius:6px;padding:3px 6px;font-size:10px;font-weight:600;' +
+      'cursor:pointer;outline:none;max-width:150px;';
+    MODELS.forEach(function (m) {
+      var opt = document.createElement('option');
+      opt.value = m.id;
+      opt.textContent = m.label + ' · ' + m.name;
+      sel.appendChild(opt);
+    });
+    sel.value = window.getWattsModel();
+    sel.addEventListener('change', function () { setWattsModel(sel.value); });
+    document.addEventListener('watts:model-changed', function () {
+      var cur = window.getWattsModel();
+      if (sel.value !== cur) sel.value = cur;
+    });
+    return sel;
+  };
+
   if (!window.WATTS_NO_MODEL_PICKER) {
     if (document.readyState === 'loading') {
       document.addEventListener('DOMContentLoaded', buildPicker);

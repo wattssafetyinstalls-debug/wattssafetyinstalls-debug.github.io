@@ -3,7 +3,7 @@
  * Caches key assets for instant repeat visits and offline fallback.
  * Created: 2026-02-22
  */
-var CACHE_NAME = 'watts-v6';
+var CACHE_NAME = 'watts-v7';
 var PRECACHE = [
   '/',
   '/services.html',
@@ -67,18 +67,16 @@ self.addEventListener('fetch', function(e) {
     return;
   }
 
-  // JS/CSS/images: cache-first (fast loads)
+  // JS/CSS/images: network-first (fresh files; cache is offline fallback only)
   e.respondWith(
-    caches.match(e.request).then(function(cached) {
-      if (cached) return cached;
-      return fetch(e.request).then(function(response) {
-        // Cache successful responses
-        if (response.ok) {
-          var clone = response.clone();
-          caches.open(CACHE_NAME).then(function(cache) { cache.put(e.request, clone); });
-        }
-        return response;
-      });
+    fetch(e.request).then(function(response) {
+      if (response.ok) {
+        var clone = response.clone();
+        caches.open(CACHE_NAME).then(function(cache) { cache.put(e.request, clone); });
+      }
+      return response;
+    }).catch(function() {
+      return caches.match(e.request);
     })
   );
 });

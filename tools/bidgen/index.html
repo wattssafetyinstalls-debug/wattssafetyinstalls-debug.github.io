@@ -6428,7 +6428,7 @@ function invRenderList() {
 // Render single invoice item as a summary index card
 function renderInvoiceItem(invoice) {
     const now = new Date();
-    const expiresDate = new Date(invoice.expiresDate);
+    const expiresDate = new Date(invoice.expiresDate || invoice.createdDate || Date.now());
     const daysLeft = Math.ceil((expiresDate - now) / (1000 * 60 * 60 * 24));
     const isExpired = daysLeft <= 0 && invoice.status === 'temporary';
     const isUrgent = daysLeft <= 5 && daysLeft > 0 && invoice.status === 'temporary';
@@ -6443,19 +6443,20 @@ function renderInvoiceItem(invoice) {
     }
     
     // Build short summary line
-    const trade = (invoice.jobDetails.tradeType || 'general').charAt(0).toUpperCase() + (invoice.jobDetails.tradeType || 'general').slice(1);
-    const loc = invoice.jobDetails.jobCity || '';
-    const prop = invoice.jobDetails.complexName || '';
-    const unit = invoice.jobDetails.unitNum || '';
-    const area = invoice.jobDetails.areaDesc || '';
+    const jd = invoice.jobDetails || {};
+    const trade = (jd.tradeType || 'general').charAt(0).toUpperCase() + (jd.tradeType || 'general').slice(1);
+    const loc = jd.jobCity || '';
+    const prop = jd.complexName || '';
+    const unit = jd.unitNum || '';
+    const area = jd.areaDesc || '';
     let summary = trade;
     if (prop) summary += ' — ' + prop;
     if (unit) summary += ', ' + unit;
     if (area) summary += ' (' + area + ')';
     if (loc && !summary.includes(loc)) summary += ' — ' + loc;
     
-    const dateCreated = new Date(invoice.createdDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-    const dateEstimate = new Date(invoice.estimateDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    const dateCreated = new Date(invoice.createdDate || Date.now()).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    const dateEstimate = new Date(invoice.estimateDate || invoice.createdDate || Date.now()).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
     
     let timerHTML = '';
     if (invoice.status === 'temporary') {
@@ -6471,14 +6472,14 @@ function renderInvoiceItem(invoice) {
     return `
         <div class="${itemClass}" style="cursor:pointer" onclick="invViewDetails('${invoice.id}')">
             <div class="invoice-header">
-                <div class="invoice-client">${invoice.clientName} <span style="font-size:10px;color:#3498db;font-family:monospace;margin-left:6px">${invoice.id}</span></div>
+                <div class="invoice-client">${invoice.clientName || 'Unnamed'} <span style="font-size:10px;color:#3498db;font-family:monospace;margin-left:6px">${invoice.id}</span></div>
                 ${statusBadge}
             </div>
             <div style="font-size:12px;color:#95a5a6;margin-bottom:6px;line-height:1.4">${summary}</div>
             <div class="invoice-details">
                 <span>📅 ${dateEstimate}</span>
-                <span>💰 $${invoice.amount.toFixed(2)}</span>
-                <span>Labor: $${invoice.laborTotal.toFixed(0)} / Mat: $${invoice.materialsTotal.toFixed(0)}</span>
+                <span>💰 $${(invoice.amount || 0).toFixed(2)}</span>
+                <span>Labor: $${(invoice.laborTotal || 0).toFixed(0)} / Mat: $${(invoice.materialsTotal || 0).toFixed(0)}</span>
                 ${timerHTML}
             </div>
             <div class="invoice-actions" onclick="event.stopPropagation()">

@@ -11,6 +11,7 @@
 <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
 <script>window.WATTS_NO_MODEL_PICKER = true;</script>
 <script src="model-picker.js"></script>
+<script src="live-voice.js"></script>
 <script src="final-invoice-ai.js?v=1"></script>
 <style>
 :root {
@@ -223,6 +224,9 @@ var firebaseConfig = {
 };
 firebase.initializeApp(firebaseConfig);
 var db = firebase.database();
+
+// Invoice being edited — declared here so strict-mode assignments don't throw
+var currentInvoice = null;
 
 // ================================================================
 // PARSE URL
@@ -915,6 +919,25 @@ function updateInvoicePreview() {
     // Implementation depends on your existing preview logic
     console.log('[Final Invoice AI] Updating preview...');
 }
+
+// ================================================================
+// EXPORTS — inline handlers + AI mentor/voice tools call these
+// ================================================================
+window.getCurrentInvoice = getCurrentInvoice;
+window.getProjectContext = getProjectContext;
+window.getClientInfo = getClientInfo;
+window.getChangeOrders = getChangeOrders;
+window.loadFinalInvoice = loadFinalInvoice;
+window.updateLineItemsTable = updateLineItemsTable;
+window.updateLineItem = updateLineItem;
+window.removeLineItem = removeLineItem;
+window.calculateTotals = calculateTotals;
+window.updateInvoicePreview = updateInvoicePreview;
+window.saveInvoiceDraft = saveInvoiceDraft;
+Object.defineProperty(window, 'currentInvoice', {
+    get: function() { return currentInvoice; },
+    set: function(v) { currentInvoice = v; }
+});
 
 // ================================================================
 // BOOT

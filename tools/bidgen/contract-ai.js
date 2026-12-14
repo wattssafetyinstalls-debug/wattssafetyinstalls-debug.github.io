@@ -522,6 +522,10 @@
       '#cai-send{background:linear-gradient(135deg,#6d28d9,#8b5cf6);border:none;color:#fff;width:44px;height:44px;border-radius:12px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:18px;transition:all 0.2s;flex-shrink:0}' +
       '#cai-send:hover{transform:translateY(-1px);box-shadow:0 4px 16px rgba(139,92,246,0.4)}' +
       '#cai-send:disabled{opacity:0.4;cursor:default;transform:none;box-shadow:none}' +
+      '#cai-mic{background:transparent;border:1px solid #2d1b69;color:#c4b5fd;width:40px;height:44px;border-radius:12px;cursor:pointer;font-size:16px;flex-shrink:0;transition:all 0.2s}' +
+      '#cai-mic:hover{border-color:#8b5cf6}' +
+      '#cai-mic.live{background:linear-gradient(135deg,#dc2626,#ef4444);border-color:#ef4444;color:#fff;animation:caiPulse 1.4s ease-in-out infinite}' +
+      '@keyframes caiPulse{0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,0.5)}50%{box-shadow:0 0 0 8px rgba(239,68,68,0)}}' +
       '#cai-attach{background:#0d1929;border:1px solid #1a2540;color:#6b7a8d;width:44px;height:44px;border-radius:12px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:18px;transition:all 0.2s;flex-shrink:0}' +
       '#cai-attach:hover{border-color:#8b5cf6;color:#a78bfa}' +
       '#cai-attach.has-doc{border-color:#6d28d9;color:#a78bfa;background:#130d26}' +
@@ -574,10 +578,12 @@
       '<div id="cai-acts">' + actBtns + '</div>' +
       '<div id="cai-msgs"></div>' +
       '<div id="cai-doc-preview"></div>' +
+      '<div id="cai-vstatus" style="display:none;padding:4px 16px;font-size:12px;color:#a78bfa;flex-shrink:0"></div>' +
       '<div id="cai-irow">' +
         '<button id="cai-attach" title="Attach documents (PDF or image, multiple OK)">📎</button>' +
         '<input type="file" id="cai-file-in" accept="image/*,.pdf" multiple style="display:none">' +
         '<textarea id="cai-in" placeholder="Ask me anything — or attach contracts/documents to review..." rows="1"></textarea>' +
+        '<button id="cai-mic" title="Live voice mode">🎤</button>' +
         '<button id="cai-send">➤</button>' +
       '</div>';
     document.body.appendChild(panel);
@@ -625,6 +631,136 @@
       if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); document.getElementById('cai-send').click(); }
     });
     document.getElementById('cai-in').addEventListener('input', function() { autoSize(this); });
+    document.getElementById('cai-mic').addEventListener('click', function() {
+      if (window.BidGenLive && BidGenLive.supported()) {
+        if (BidGenLive.running()) BidGenLive.stop(); else BidGenLive.start('contract');
+      } else {
+        addBotMsg('**Live voice unavailable** — this browser cannot do voice mode (Chrome or Edge required).');
+      }
+    });
+
+    // ---- Live voice profile -------------------------------------------
+    var VOICE_FIELD_MAP = {
+      project_name: 'projectName', job_city: 'jobCity', contract_num: 'contractNum',
+      start_date: 'startDate', end_date: 'endDate', client_name: 'clientName',
+      client_contact: 'clientContact', client_title: 'clientTitle', client_email: 'clientEmail',
+      client_phone: 'clientPhone', client_address: 'clientAddress', pricing_type: 'pricingType',
+      payment_terms: 'paymentTerms', late_fee: 'lateFee', cancellation_policy: 'cancellationPolicy',
+      materials_policy: 'materialsPolicy', renewal_terms: 'renewalTerms', custom_terms: 'customTerms'
+    };
+
+    function caiVoiceSet(id, val) {
+      var el = document.getElementById(id);
+      if (!el) return { error: 'No field ' + id };
+      el.value = val;
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+      el.dispatchEvent(new Event('change', { bubbles: true }));
+      if (el.tagName === 'SELECT' && el.value !== val) {
+        var opts = Array.prototype.map.call(el.options, function(o) { return o.value; });
+        return { error: 'Invalid value for ' + id, valid_options: opts };
+      }
+      return { ok: true, field: id, value: el.value };
+    }
+
+    if (window.BidGenLive && BidGenLive.register) {
+      BidGenLive.register('contract', {
+        systemPrompt:
+          'You are the live voice agent inside the Watts Contract Builder, talking to Justin Watts — owner of Watts ' +
+          'Safety Installs and Watts ATP Contractor (Nebraska Licensed Contractor #54690-25, Norfolk NE).\n\n' +
+          'VOICE STYLE: Short, sharp project-coordinator replies — under 40 words unless asked for detail. No markdown, ' +
+          'no lists read aloud, no filler. Confirm what you did in one sentence, then ask ONE useful follow-up.\n\n' +
+          'TOOLS: Use the tools to actually fill the contract form as Justin dictates it.\n' +
+          '- set_field: project_name, job_city, contract_num, start_date, end_date, client_name, client_contact, ' +
+          'client_title, client_email, client_phone, client_address, payment_terms, custom_terms. Dropdowns return ' +
+          'valid_options on a bad value — retry with one of those.\n' +
+          '- add_scope_item: one line of the scope of work.\n' +
+          '- add_terms_section: a clause section title (e.g. "Insurance Requirements").\n' +
+          '- add_amendment: title + body for an amendment.\n' +
+          '- get_contract_summary to read back the whole form.\n\n' +
+          'If Justin brain-dumps the whole contract, set every field you can, then say what you set in one breath: ' +
+          '"ABC Property Management, seasonal groundskeeping, net 30 — want a liability insurance clause added?" ' +
+          'Never invent legal terms or prices — ask if he did not give one.',
+        tools: [{
+          functionDeclarations: [
+            { name: 'get_contract_summary', description: 'Read all current contract form fields and sections',
+              parameters: { type: 'OBJECT', properties: {} } },
+            { name: 'set_field', description: 'Set a single contract form field',
+              parameters: { type: 'OBJECT', properties: {
+                field: { type: 'STRING', description: 'project_name | job_city | contract_num | start_date | end_date | client_name | client_contact | client_title | client_email | client_phone | client_address | payment_terms | custom_terms' },
+                value: { type: 'STRING' } }, required: ['field', 'value'] } },
+            { name: 'add_scope_item', description: 'Add one scope-of-work line item',
+              parameters: { type: 'OBJECT', properties: {
+                description: { type: 'STRING' } }, required: ['description'] } },
+            { name: 'add_terms_section', description: 'Add a terms/clause section with a title',
+              parameters: { type: 'OBJECT', properties: {
+                title: { type: 'STRING' } }, required: ['title'] } },
+            { name: 'add_amendment', description: 'Add an amendment with title and body text',
+              parameters: { type: 'OBJECT', properties: {
+                title: { type: 'STRING' }, body: { type: 'STRING' } }, required: ['title', 'body'] } }
+          ]
+        }],
+        runTool: function(name, args) {
+          args = args || {};
+          try {
+            if (name === 'get_contract_summary') {
+              var out = {};
+              Object.keys(VOICE_FIELD_MAP).forEach(function(k) {
+                var el = document.getElementById(VOICE_FIELD_MAP[k]);
+                if (el && el.value) out[k] = el.value;
+              });
+              if (typeof getScopeItems === 'function') out.scope_items = getScopeItems();
+              if (typeof getTermsSections === 'function') out.terms_sections = getTermsSections();
+              return out;
+            }
+            if (name === 'set_field') {
+              var id = VOICE_FIELD_MAP[(args.field || '').toLowerCase()] || args.field;
+              return caiVoiceSet(id, args.value);
+            }
+            if (name === 'add_scope_item') {
+              if (typeof addScope !== 'function') return { error: 'scope list unavailable' };
+              addScope(args.description || 'Work item');
+              return { ok: true };
+            }
+            if (name === 'add_terms_section') {
+              if (typeof addTermsSection !== 'function') return { error: 'terms sections unavailable' };
+              addTermsSection(args.title || 'Terms');
+              return { ok: true };
+            }
+            if (name === 'add_amendment') {
+              if (typeof addAmendment !== 'function') return { error: 'amendments unavailable' };
+              addAmendment(args.title || 'Amendment', args.body || '');
+              return { ok: true };
+            }
+            return { error: 'unknown tool ' + name };
+          } catch (e) {
+            return { error: String(e && e.message || e) };
+          }
+        },
+        getPin: function() {
+          try { return sessionStorage.getItem('ctr_pin') || sessionStorage.getItem('bid_pin') || ''; } catch (e) { return ''; }
+        },
+        hooks: {
+          status: function(m) {
+            var el = document.getElementById('cai-vstatus');
+            if (!el) return;
+            el.textContent = m || '';
+            el.style.display = m ? 'block' : 'none';
+          },
+          userMsg: function(t) { addUserMsg(t); },
+          botMsg: function(t) { addBotMsg(t); },
+          setMic: function(on) {
+            var btn = document.getElementById('cai-mic');
+            if (!btn) return;
+            btn.classList.toggle('live', !!on);
+            btn.textContent = on ? '⏹' : '🎤';
+          },
+          openPanel: function() {
+            var p = document.getElementById('cai-panel');
+            if (p && !p.classList.contains('open')) togglePanel();
+          }
+        }
+      });
+    }
 
     document.querySelectorAll('.cai-act').forEach(function(b) {
       b.addEventListener('click', function() {

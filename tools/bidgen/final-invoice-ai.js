@@ -567,6 +567,10 @@ function injectStyles() {
     '#fai-send{background:linear-gradient(135deg,#ef4444,#dc2626);border:none;color:#fff;width:44px;height:44px;border-radius:12px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:18px;transition:all 0.2s;flex-shrink:0}' +
     '#fai-send:hover{transform:translateY(-1px);box-shadow:0 4px 16px rgba(239,68,68,0.3)}' +
     '#fai-send:disabled{opacity:0.4;cursor:default;transform:none;box-shadow:none}' +
+    '#fai-mic{background:transparent;border:1px solid #444;color:#f87171;width:40px;height:44px;border-radius:12px;cursor:pointer;font-size:16px;flex-shrink:0;transition:all 0.2s}' +
+    '#fai-mic:hover{border-color:#ef4444}' +
+    '#fai-mic.live{background:linear-gradient(135deg,#dc2626,#ef4444);border-color:#ef4444;color:#fff;animation:faiPulse 1.4s ease-in-out infinite}' +
+    '@keyframes faiPulse{0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,0.5)}50%{box-shadow:0 0 0 8px rgba(239,68,68,0)}}' +
 
     /* Mobile */
     '@media(max-width:600px){#fai-panel{right:6px;left:6px;width:auto;bottom:80px;height:75vh}#fai-panel.expanded{top:0;left:0;right:0;bottom:0;border-radius:0}}';
@@ -609,8 +613,10 @@ function injectHTML() {
     '</div>' +
     '<div id="fai-acts">' + actBtns + '</div>' +
     '<div id="fai-msgs"></div>' +
+    '<div id="fai-vstatus" style="display:none;padding:4px 16px;font-size:12px;color:#f87171;flex-shrink:0"></div>' +
     '<div id="fai-irow">' +
       '<textarea id="fai-in" placeholder="Describe the final invoice you need... I\'ll generate the complete JSON to load into the Final Invoice Builder" rows="1"></textarea>' +
+      '<button id="fai-mic" title="Live voice mode">🎤</button>' +
       '<button id="fai-send">➤</button>' +
     '</div>';
   document.body.appendChild(panel);
@@ -654,6 +660,139 @@ function injectHTML() {
     }
   });
   document.getElementById('fai-in').addEventListener('input', function() { autoSize(this); });
+  document.getElementById('fai-mic').addEventListener('click', function() {
+    if (window.BidGenLive && BidGenLive.supported()) {
+      if (BidGenLive.running()) BidGenLive.stop(); else BidGenLive.start('finalinvoice');
+    } else {
+      addBotMsg('**Live voice unavailable** — this browser cannot do voice mode (Chrome or Edge required).');
+    }
+  });
+
+  // ---- Live voice profile -------------------------------------------
+  var FAI_FIELD_MAP = {
+    client_name: 'clientName', client_address: 'clientAddress', client_phone: 'clientPhone',
+    client_email: 'clientEmail', project_name: 'projectName', project_address: 'projectAddress',
+    invoice_number: 'invoiceNumber', invoice_date: 'invoiceDate', due_date: 'dueDate',
+    payment_terms: 'paymentTerms', notes: 'notes', warranty: 'warranty'
+  };
+
+  if (window.BidGenLive && BidGenLive.register) {
+    BidGenLive.register('finalinvoice', {
+      systemPrompt:
+        'You are the live voice agent inside the Watts Final Invoice Builder, talking to Justin Watts — owner of Watts ' +
+        'Safety Installs and Watts ATP Contractor (Nebraska Licensed Contractor #54690-25, Norfolk NE).\n\n' +
+        'VOICE STYLE: Short, sharp project-coordinator replies — under 40 words unless asked for detail. No markdown, ' +
+        'no lists read aloud, no filler. Confirm what you did in one sentence, then ask ONE useful follow-up.\n\n' +
+        'TOOLS: Use the tools to actually build the invoice as Justin dictates it.\n' +
+        '- get_invoice_summary to read the whole invoice (client, line items, totals).\n' +
+        '- set_invoice_field: client_name, client_address, client_phone, client_email, project_name, project_address, ' +
+        'invoice_number, invoice_date, due_date, payment_terms, notes, warranty.\n' +
+        '- add_line_item: description, quantity, unit (e.g. sqft/hr/job), unit price. Total computes itself.\n' +
+        '- update_line_item / remove_line_item by row number.\n\n' +
+        'If Justin dictates a whole invoice, set the client fields and add every line item, then read back the total ' +
+        'in one breath: "ABC Property Management — four line items, $4,215.80 plus tax. Anything else?" ' +
+        'Never invent prices — ask if he did not give one.',
+      tools: [{
+        functionDeclarations: [
+          { name: 'get_invoice_summary', description: 'Read the current invoice fields, line items and totals',
+            parameters: { type: 'OBJECT', properties: {} } },
+          { name: 'set_invoice_field', description: 'Set an invoice field (client info, dates, terms, notes)',
+            parameters: { type: 'OBJECT', properties: {
+              field: { type: 'STRING', description: 'client_name | client_address | client_phone | client_email | project_name | project_address | invoice_number | invoice_date | due_date | payment_terms | notes | warranty' },
+              value: { type: 'STRING' } }, required: ['field', 'value'] } },
+          { name: 'add_line_item', description: 'Add an invoice line item — total computes itself',
+            parameters: { type: 'OBJECT', properties: {
+              description: { type: 'STRING' }, quantity: { type: 'NUMBER' },
+              unit: { type: 'STRING', description: 'e.g. sqft, hr, job, each' },
+              price: { type: 'NUMBER', description: 'unit price' } },
+              required: ['description', 'quantity', 'price'] } },
+          { name: 'update_line_item', description: 'Update one field on a line item by row number (1-based)',
+            parameters: { type: 'OBJECT', properties: {
+              row: { type: 'NUMBER' }, field: { type: 'STRING', description: 'description | quantity | unit | price' },
+              value: { type: 'STRING' } }, required: ['row', 'field', 'value'] } },
+          { name: 'remove_line_item', description: 'Remove a line item by row number (1-based)',
+            parameters: { type: 'OBJECT', properties: {
+              row: { type: 'NUMBER' } }, required: ['row'] } }
+        ]
+      }],
+      runTool: function(name, args) {
+        args = args || {};
+        try {
+          if (name === 'get_invoice_summary') {
+            if (typeof getCurrentInvoice !== 'function') return { error: 'invoice unavailable' };
+            return getCurrentInvoice() || { error: 'no invoice loaded' };
+          }
+          if (name === 'set_invoice_field') {
+            var key = FAI_FIELD_MAP[(args.field || '').toLowerCase()];
+            if (!key) return { error: 'unknown field ' + args.field };
+            if (typeof currentInvoice === 'undefined' || !currentInvoice) return { error: 'no invoice loaded' };
+            currentInvoice[key] = args.value;
+            if (typeof updateInvoicePreview === 'function') updateInvoicePreview();
+            return { ok: true, field: key, value: args.value };
+          }
+          if (name === 'add_line_item') {
+            if (typeof currentInvoice === 'undefined' || !currentInvoice) return { error: 'no invoice loaded' };
+            if (!currentInvoice.lineItems) currentInvoice.lineItems = [];
+            currentInvoice.lineItems.push({
+              description: args.description || 'Item',
+              quantity: Number(args.quantity) || 0,
+              unit: args.unit || 'each',
+              price: Number(args.price) || 0,
+              total: (Number(args.quantity) || 0) * (Number(args.price) || 0)
+            });
+            updateLineItemsTable(currentInvoice.lineItems);
+            calculateTotals();
+            return { ok: true, count: currentInvoice.lineItems.length, total: currentInvoice.total };
+          }
+          if (name === 'update_line_item') {
+            var idx = (Number(args.row) || 0) - 1;
+            if (!currentInvoice || !currentInvoice.lineItems || idx < 0 || idx >= currentInvoice.lineItems.length) {
+              return { error: 'no line item at row ' + args.row };
+            }
+            var f = (args.field || '').toLowerCase();
+            var mapped = { description: 'description', quantity: 'quantity', qty: 'quantity', unit: 'unit', price: 'price' }[f];
+            if (!mapped) return { error: 'cannot update field ' + args.field };
+            updateLineItem(idx, mapped, args.value);
+            return { ok: true };
+          }
+          if (name === 'remove_line_item') {
+            var ridx = (Number(args.row) || 0) - 1;
+            if (!currentInvoice || !currentInvoice.lineItems || ridx < 0 || ridx >= currentInvoice.lineItems.length) {
+              return { error: 'no line item at row ' + args.row };
+            }
+            removeLineItem(ridx);
+            return { ok: true };
+          }
+          return { error: 'unknown tool ' + name };
+        } catch (e) {
+          return { error: String(e && e.message || e) };
+        }
+      },
+      getPin: function() {
+        try { return sessionStorage.getItem('bid_pin') || sessionStorage.getItem('ctr_pin') || ''; } catch (e) { return ''; }
+      },
+      hooks: {
+        status: function(m) {
+          var el = document.getElementById('fai-vstatus');
+          if (!el) return;
+          el.textContent = m || '';
+          el.style.display = m ? 'block' : 'none';
+        },
+        userMsg: function(t) { addUserMsg(t); },
+        botMsg: function(t) { addBotMsg(t); },
+        setMic: function(on) {
+          var btn = document.getElementById('fai-mic');
+          if (!btn) return;
+          btn.classList.toggle('live', !!on);
+          btn.textContent = on ? '⏹' : '🎤';
+        },
+        openPanel: function() {
+          var p = document.getElementById('fai-panel');
+          if (p && !p.classList.contains('open')) togglePanel();
+        }
+      }
+    });
+  }
 
   // Quick action buttons
   document.querySelectorAll('.fai-act').forEach(function(b) {

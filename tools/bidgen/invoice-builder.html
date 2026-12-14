@@ -9,6 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
 <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+<script src="live-voice.js"></script>
 <style>
 :root {
     --bg: #080e1a;
@@ -414,8 +415,10 @@ body { font-family:'Inter',-apple-system,sans-serif; background:var(--bg); color
                         Import a contract above or ask me anything.
                     </div>
                 </div>
+                <div id="ibVstatus" style="display:none;padding:4px 12px;font-size:12px;color:var(--accent)"></div>
                 <div class="ai-input-row">
                     <textarea id="aiInput" placeholder="Ask about invoicing..." onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();aiSend()}"></textarea>
+                    <button id="ibMic" onclick="ibToggleVoice()" title="Live voice mode" style="background:transparent;border:1px solid var(--border);color:var(--accent);border-radius:10px;padding:0 12px;cursor:pointer;font-size:16px">🎤</button>
                     <button onclick="aiSend()">Send 🚀</button>
                 </div>
             </div>
@@ -1769,6 +1772,133 @@ function callAI(userMsg) {
 // HELPERS
 // ================================================================
 function esc(s) { return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+
+// ================================================================
+// LIVE VOICE — profile registration for BidGenLive
+// ================================================================
+var IB_FIELD_MAP = {
+    client_name: 'ibClientName', billing_contact: 'ibBillingContact', client_email: 'ibClientEmail',
+    client_phone: 'ibClientPhone', project_location: 'ibProjectLocation', po_number: 'ibPONumber',
+    billing_address: 'ibBillingAddress', invoice_date: 'ibInvoiceDate', payment_terms: 'ibPaymentTerms',
+    due_date: 'ibDueDate', scope_summary: 'ibScopeSummary', original_amount: 'ibOriginalAmount',
+    change_orders_total: 'ibChangeOrdersTotal', labor_total: 'ibLaborTotal', materials_total: 'ibMaterialsTotal',
+    adjustments: 'ibAdjustments', previous_payments: 'ibPreviousPayments'
+};
+
+window.ibToggleVoice = function() {
+    if (window.BidGenLive && BidGenLive.supported()) {
+        if (BidGenLive.running()) BidGenLive.stop(); else BidGenLive.start('invoice');
+    } else {
+        addAIMsg('bot', '**Live voice unavailable** — this browser cannot do voice mode (Chrome or Edge required).');
+    }
+};
+
+if (window.BidGenLive && BidGenLive.register) {
+    BidGenLive.register('invoice', {
+        systemPrompt:
+            'You are the live voice agent inside the Watts Invoice Builder, talking to Justin Watts — owner of Watts ' +
+            'Safety Installs and Watts ATP Contractor (Nebraska Licensed Contractor #54690-25, Norfolk NE).\n\n' +
+            'VOICE STYLE: Short, sharp project-coordinator replies — under 40 words unless asked for detail. No markdown, ' +
+            'no lists read aloud, no filler. Confirm what you did in one sentence, then ask ONE useful follow-up.\n\n' +
+            'TOOLS: Use the tools to actually fill the invoice as Justin dictates it.\n' +
+            '- set_field: client_name, billing_contact, client_email, client_phone, project_location, po_number, ' +
+            'billing_address, invoice_date, payment_terms, due_date, scope_summary, original_amount, change_orders_total, ' +
+            'labor_total, materials_total, adjustments, previous_payments.\n' +
+            '- add_line_section: creates a section (Labor, Materials, Change Orders, Adjustments, or custom) with an ' +
+            'items array — each item: desc, qty, unit, price.\n' +
+            '- get_invoice_summary reads every field, all line sections, and the totals.\n\n' +
+            'If Justin dictates a whole invoice, set the client fields and add the sections, then read back the total ' +
+            'in one breath: "RWI PM — two sections, $4,215.80 due. Anything else?" ' +
+            'Never invent prices — ask if he did not give one.',
+        tools: [{
+            functionDeclarations: [
+                { name: 'get_invoice_summary', description: 'Read all invoice fields, line sections and totals',
+                  parameters: { type: 'OBJECT', properties: {} } },
+                { name: 'set_field', description: 'Set a single invoice form field',
+                  parameters: { type: 'OBJECT', properties: {
+                    field: { type: 'STRING', description: 'client_name | billing_contact | client_email | client_phone | project_location | po_number | billing_address | invoice_date | payment_terms | due_date | scope_summary | original_amount | change_orders_total | labor_total | materials_total | adjustments | previous_payments' },
+                    value: { type: 'STRING' } }, required: ['field', 'value'] } },
+                { name: 'add_line_section', description: 'Add a line-item section with items — each item needs desc, qty, unit, price',
+                  parameters: { type: 'OBJECT', properties: {
+                    title: { type: 'STRING', description: 'e.g. Labor, Materials, Change Order #1' },
+                    kind: { type: 'STRING', description: 'labor | materials | change_orders | adjustments | custom' },
+                    items: { type: 'ARRAY', items: { type: 'OBJECT', properties: {
+                        desc: { type: 'STRING' }, qty: { type: 'NUMBER' },
+                        unit: { type: 'STRING' }, price: { type: 'NUMBER' } },
+                        required: ['desc', 'qty', 'price'] } } },
+                    required: ['title', 'items'] } }
+            ]
+        }],
+        runTool: function(name, args) {
+            args = args || {};
+            try {
+                if (name === 'get_invoice_summary') {
+                    var out = {};
+                    Object.keys(IB_FIELD_MAP).forEach(function(k) {
+                        var el = document.getElementById(IB_FIELD_MAP[k]);
+                        if (el && el.value) out[k] = el.value;
+                    });
+                    if (typeof getLineSections === 'function') out.line_sections = getLineSections();
+                    ['sumOriginal','sumCOs','sumRevised','sumPrevPay','sumConsumables','sumDue','sumTotal'].forEach(function(id){
+                        var s = document.getElementById(id); if (s) out[id] = s.textContent;
+                    });
+                    return out;
+                }
+                if (name === 'set_field') {
+                    var id = IB_FIELD_MAP[(args.field || '').toLowerCase()] || args.field;
+                    var el = document.getElementById(id);
+                    if (!el) return { error: 'No field ' + id };
+                    el.value = args.value;
+                    el.dispatchEvent(new Event('input', { bubbles: true }));
+                    el.dispatchEvent(new Event('change', { bubbles: true }));
+                    if (el.tagName === 'SELECT' && el.value !== args.value) {
+                        var opts = Array.prototype.map.call(el.options, function(o) { return o.value; });
+                        return { error: 'Invalid value for ' + id, valid_options: opts };
+                    }
+                    return { ok: true, field: id, value: el.value };
+                }
+                if (name === 'add_line_section') {
+                    if (typeof window.addLineSection !== 'function') return { error: 'line sections unavailable' };
+                    var subs = (args.items || []).map(function(it) {
+                        return { desc: it.desc || 'Item', qty: Number(it.qty) || 0, unit: it.unit || 'each', price: Number(it.price) || 0 };
+                    });
+                    window.addLineSection(args.title || 'Section', args.kind || 'custom', subs);
+                    return { ok: true, section: args.title, items: subs.length };
+                }
+                return { error: 'unknown tool ' + name };
+            } catch (e) {
+                return { error: String(e && e.message || e) };
+            }
+        },
+        getPin: function() {
+            var p = document.getElementById('pinInput');
+            if (p && p.value && p.value.length >= 4) return p.value;
+            try { return sessionStorage.getItem('bid_pin') || sessionStorage.getItem('ctr_pin') || ''; } catch (e) { return ''; }
+        },
+        hooks: {
+            status: function(m) {
+                var el = document.getElementById('ibVstatus');
+                if (!el) return;
+                el.textContent = m || '';
+                el.style.display = m ? 'block' : 'none';
+            },
+            userMsg: function(t) { addAIMsg('user', t); },
+            botMsg: function(t) { addAIMsg('bot', t); },
+            setMic: function(on) {
+                var btn = document.getElementById('ibMic');
+                if (!btn) return;
+                btn.textContent = on ? '⏹' : '🎤';
+                btn.style.background = on ? 'linear-gradient(135deg,#dc2626,#ef4444)' : 'transparent';
+                btn.style.borderColor = on ? '#ef4444' : 'var(--border)';
+                btn.style.color = on ? '#fff' : 'var(--accent)';
+            },
+            openPanel: function() {
+                var p = document.querySelector('.ai-panel');
+                if (p && p.scrollIntoView) p.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+        }
+    });
+}
 
 })();
 </script>

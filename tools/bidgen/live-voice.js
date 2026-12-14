@@ -76,18 +76,28 @@
   var inTr = '', outTr = '';
   var onFallback = null, modelIdx = 0;
 
+  // ---- profiles ----------------------------------------------------------
+  // Each chat widget registers { systemPrompt, tools, runTool, getPin,
+  // hooks: { status, userMsg, botMsg, setMic, openPanel } }. 'bidgen' below is
+  // the default — pages without a profile get the original behavior.
+  var PROFILES = { bidgen: { systemPrompt: null, tools: null, runTool: null, getPin: null, hooks: null } };
+  var activeProfile = PROFILES.bidgen;
+
+  function register(name, profile) { PROFILES[name] = profile || {}; }
+
   function supported() {
     return !!(window.WebSocket && navigator.mediaDevices && navigator.mediaDevices.getUserMedia &&
       (window.AudioContext || window.webkitAudioContext));
   }
   function isRunning() { return running || connecting; }
 
-  // ---- UI hooks (provided by bidgen-ai.js) ------------------------------
-  function status(msg) { if (window.BidGenAI && window.BidGenAI.status) window.BidGenAI.status(msg); }
-  function userMsg(t) { if (window.BidGenAI && window.BidGenAI.addUserMsg) window.BidGenAI.addUserMsg(t); }
-  function botMsg(t) { if (window.BidGenAI && window.BidGenAI.addBotMsg) window.BidGenAI.addBotMsg(t); }
-  function setMic(on) { if (window.BidGenAI && window.BidGenAI.setMic) window.BidGenAI.setMic(on); }
-  function openPanel() { if (window.BidGenAI && window.BidGenAI.open) window.BidGenAI.open(); }
+  // ---- UI hooks (profile overrides → bidgen-ai.js fallback) -------------
+  function hk(name) { var h = activeProfile && activeProfile.hooks; return (h && h[name]) || null; }
+  function status(msg) { var f = hk('status'); if (f) f(msg); else if (window.BidGenAI && window.BidGenAI.status) window.BidGenAI.status(msg); }
+  function userMsg(t) { var f = hk('userMsg'); if (f) f(t); else if (window.BidGenAI && window.BidGenAI.addUserMsg) window.BidGenAI.addUserMsg(t); }
+  function botMsg(t) { var f = hk('botMsg'); if (f) f(t); else if (window.BidGenAI && window.BidGenAI.addBotMsg) window.BidGenAI.addBotMsg(t); }
+  function setMic(on) { var f = hk('setMic'); if (f) f(on); else if (window.BidGenAI && window.BidGenAI.setMic) window.BidGenAI.setMic(on); }
+  function openPanel() { var f = hk('openPanel'); if (f) f(); else if (window.BidGenAI && window.BidGenAI.open) window.BidGenAI.open(); }
 
   // ---- audio helpers ----------------------------------------------------
   function b64encode(buf) {
@@ -181,7 +191,12 @@
   // ---- tool handlers -----------------------------------------------------
   function gv(id) { var e = document.getElementById(id); return e ? e.value : null; }
 
-  function runTool(name, args) {
+  function dispatchTool(name, args) {
+    var fn = (activeProfile && activeProfile.runTool) || runBidgenTool;
+    return fn(name, args);
+  }
+
+  function runBidgenTool(name, args) {
     args = args || {};
     try {
       if (name === 'get_bid_summary') {
@@ -242,8 +257,8 @@
           responseModalities: ['AUDIO'],
           speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: VOICE } } }
         },
-        systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
-        tools: TOOLS,
+        systemInstruction: { parts: [{ text: (activeProfile && activeProfile.systemPrompt) || SYSTEM_PROMPT }] },
+        tools: (activeProfile && activeProfile.tools) || TOOLS,
         inputAudioTranscription: {},
         outputAudioTranscription: {},
         realtimeInputConfig: { automaticActivityDetection: { disabled: false } }
@@ -296,7 +311,7 @@
 
       if (msg.toolCall && msg.toolCall.functionCalls) {
         var responses = msg.toolCall.functionCalls.map(function (fc) {
-          return { id: fc.id, name: fc.name, response: { result: runTool(fc.name, fc.args) } };
+          return { id: fc.id, name: fc.name, response: { result: dispatchTool(fc.name, fc.args) } };
         });
         ws.send(JSON.stringify({ toolResponse: { functionResponses: responses } }));
       }
@@ -338,12 +353,19 @@
     ws = null;
   }
 
-  function start(fallbackCb) {
+  function start(profileName, fallbackCb) {
+    if (typeof profileName === 'function') { fallbackCb = profileName; profileName = 'bidgen'; }
     if (running || connecting) return;
+    activeProfile = PROFILES[profileName || 'bidgen'] || PROFILES.bidgen;
     onFallback = fallbackCb || null;
     if (!supported()) { if (onFallback) onFallback(); return; }
     var pin = '';
-    try { pin = sessionStorage.getItem('bid_pin') || ''; } catch (e) {}
+    if (activeProfile.getPin) {
+      try { pin = activeProfile.getPin() || ''; } catch (e) {}
+    }
+    if (!pin) {
+      try { pin = sessionStorage.getItem('bid_pin') || sessionStorage.getItem('ctr_pin') || window.userPIN || ''; } catch (e) {}
+    }
     if (pin.length < 4) { botMsg('**Sign in first** — voice mode needs your workspace PIN.'); return; }
 
     connecting = true;
@@ -361,5 +383,5 @@
     setMic(false);
   }
 
-  window.BidGenLive = { supported: supported, running: isRunning, start: start, stop: stop };
+  window.BidGenLive = { supported: supported, running: isRunning, start: start, stop: stop, register: register };
 })();

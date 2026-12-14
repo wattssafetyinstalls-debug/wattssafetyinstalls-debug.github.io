@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Bid Document Generator</title>
+    <title>BidGen Workspace</title>
     <meta name="robots" content="noindex, nofollow">
     <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
@@ -515,8 +515,9 @@
             .analytics-grid { grid-template-columns: 1fr !important; }
         }
     </style>
+    <link rel="stylesheet" href="workspace.css">
 </head>
-<body>
+<body class="ws">
 
 <!-- PIN LOGIN OVERLAY -->
 <div id="loginOverlay">
@@ -7009,6 +7010,7 @@ generateChangeOrder = function() {
 
 
 </script>
+<script src="workspace.js"></script>
 <script>window.WATTS_NO_MODEL_PICKER = true;</script>
 <script src="model-picker.js"></script>
 <script src="templates.js"></script>

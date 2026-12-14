@@ -1,5 +1,6 @@
 /* BidGen Live Voice — true two-way voice via Gemini Live API.
-   Ephemeral token minted by watts-ai-proxy /live-token (API key stays server-side).
+   WebSocket relays through watts-ai-proxy /live-ws → Google (API key fully
+   server-side, and the browser never talks to Google's edge directly).
    Mic → PCM16@16k → WebSocket; WS → PCM16@24k → speakers, with barge-in.
    Function-calling tools mutate the live bid form (fill fields, load bids,
    switch brand, generate documents) as the conversation agrees on them.
@@ -9,7 +10,7 @@
   'use strict';
 
   var PROXY = 'https://watts-ai-proxy.wattssafetyinstalls.workers.dev';
-  var WS_URL = 'wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1alpha.GenerativeService.BidiGenerateContentConstrained';
+  var WS_URL = 'wss://watts-ai-proxy.wattssafetyinstalls.workers.dev/live-ws';
   var LIVE_MODELS = [
     'models/gemini-3.8-live',
     'models/gemini-4-live',
@@ -250,17 +251,8 @@
     }));
   }
 
-  function mintToken(pin) {
-    return fetch(PROXY + '/live-token?pin=' + encodeURIComponent(pin))
-      .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
-      .then(function (res) {
-        if (!res.ok || !res.j.token) throw new Error(res.j.error || 'no token');
-        return res.j.token;
-      });
-  }
-
-  function connect(modelIdx, token, pin) {
-    var url = WS_URL + '?access_token=' + encodeURIComponent(token);
+  function connect(modelIdx, pin) {
+    var url = WS_URL + '?pin=' + encodeURIComponent(pin);
     var setupDone = false, failed = false;
 
     ws = new WebSocket(url);
@@ -317,8 +309,7 @@
       if (!wasSetup) console.warn('[BidGenLive] closed before setup:', LIVE_MODELS[modelIdx], why || 'no reason');
       teardown();
       if (!wasSetup && modelIdx + 1 < LIVE_MODELS.length) {
-        mintToken(pin).then(function (t) { connect(modelIdx + 1, t, pin); })
-          .catch(function () { liveFail('token'); });
+        connect(modelIdx + 1, pin);
       } else if (!wasSetup) {
         liveFail(why || 'connection closed');
       } else {
@@ -332,8 +323,7 @@
   function liveFail(why) {
     status(null);
     setMic(false);
-    botMsg('**Live voice could not connect** (' + why + '). Falling back to basic voice mode. ' +
-      'If this keeps happening, try an Incognito window — an extension or antivirus may be blocking the connection.');
+    botMsg('**Live voice could not connect** (' + why + '). Falling back to basic voice mode.');
     if (onFallback) onFallback();
   }
 
@@ -361,17 +351,7 @@
     setMic(true);
     status('⏳ Connecting to live voice…');
     playCtx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 24000 });
-
-    mintToken(pin)
-      .then(function (token) { connect(0, token, pin); })
-      .catch(function (err) {
-        connecting = false;
-        if (playCtx) { try { playCtx.close(); } catch (e) {} playCtx = null; }
-        status(null);
-        setMic(false);
-        botMsg('**Live voice unavailable** (' + (err && err.message || 'error') + '). Falling back to basic voice mode.');
-        if (onFallback) onFallback();
-      });
+    connect(0, pin);
   }
 
   function stop() {

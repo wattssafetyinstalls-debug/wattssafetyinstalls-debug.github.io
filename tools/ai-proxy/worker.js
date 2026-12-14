@@ -1346,6 +1346,88 @@ async function handleLiveToken(request, env, corsHeaders) {
   return jsonResponse({ token: json.name }, 200, corsHeaders);
 }
 
+// ROUTE: GET /live-ws?pin=XXXX — WebSocket relay to Gemini Live API.
+// Browser <-> Worker <-> Google over a datacenter-side connection, so browser
+// network quirks cannot kill the session. API key stays server-side entirely.
+async function handleLiveWs(request, env, corsHeaders) {
+  if ((request.headers.get('Upgrade') || '').toLowerCase() !== 'websocket') {
+    return jsonResponse({ error: 'Expected WebSocket upgrade' }, 426, corsHeaders);
+  }
+  const url = new URL(request.url);
+  const pin = (url.searchParams.get('pin') || '').trim();
+  if (pin.length < 4) {
+    return jsonResponse({ error: 'PIN required' }, 401, corsHeaders);
+  }
+  if (!env.GEMINI_API_KEY) {
+    return jsonResponse({ error: 'Voice backend not configured' }, 503, corsHeaders);
+  }
+  if (env.CONTRACTS) {
+    const rlKey = 'live_ws:' + pin;
+    const count = parseInt((await env.CONTRACTS.get(rlKey)) || '0', 10);
+    if (count >= 6) {
+      return jsonResponse({ error: 'Slow down — try again in a moment' }, 429, corsHeaders);
+    }
+    await env.CONTRACTS.put(rlKey, String(count + 1), { expirationTtl: 60 });
+  }
+
+  const pair = new WebSocketPair();
+  const clientSide = pair[0];
+  const browserSide = pair[1];
+  browserSide.accept();
+
+  const upstream = new WebSocket(
+    'wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1alpha.GenerativeService.BidiGenerateContent?key=' +
+      encodeURIComponent(env.GEMINI_API_KEY)
+  );
+  const queue = [];
+  let upOpen = false, dead = false;
+
+  function kill(code, reason) {
+    if (dead) return;
+    dead = true;
+    try { browserSide.close(code || 1000, reason || ''); } catch (e) {}
+    try { upstream.close(); } catch (e) {}
+  }
+
+  upstream.addEventListener('open', () => {
+    upOpen = true;
+    while (queue.length) {
+      try { upstream.send(queue.shift()); } catch (e) { break; }
+    }
+  });
+  upstream.addEventListener('message', (e) => {
+    if (dead) return;
+    try { browserSide.send(e.data); } catch (err) { kill(1011, 'relay'); }
+  });
+  upstream.addEventListener('close', (e) => {
+    if (dead) return;
+    dead = true;
+    try { browserSide.close((e && e.code) || 1000, (e && e.reason) || 'upstream closed'); } catch (err) {}
+  });
+  upstream.addEventListener('error', () => { kill(1011, 'upstream error'); });
+
+  browserSide.addEventListener('message', (e) => {
+    if (dead) return;
+    if (upOpen) {
+      try { upstream.send(e.data); } catch (err) {}
+    } else {
+      queue.push(e.data);
+    }
+  });
+  browserSide.addEventListener('close', () => {
+    if (dead) return;
+    dead = true;
+    try { upstream.close(); } catch (e) {}
+  });
+  browserSide.addEventListener('error', () => {
+    if (dead) return;
+    dead = true;
+    try { upstream.close(); } catch (e) {}
+  });
+
+  return new Response(null, { status: 101, webSocket: clientSide });
+}
+
 // ROUTE: GET /gbp/status?pin=XXXX — last run result
 async function handleGbpStatus(request, env, corsHeaders) {
   const url = new URL(request.url);
@@ -1419,6 +1501,9 @@ export default {
     }
     if (path === '/live-token') {
       return handleLiveToken(request, env, corsHeaders);
+    }
+    if (path === '/live-ws') {
+      return handleLiveWs(request, env, corsHeaders);
     }
 
     // Default: AI proxy (existing behavior)

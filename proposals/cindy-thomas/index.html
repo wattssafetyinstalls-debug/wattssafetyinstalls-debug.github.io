@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="robots" content="noindex, nofollow"/>
+<title>Your Product Selection Lookbook — Cindy Thomas | Watts Safety Installs</title>
+<meta name="description" content="Client product selection lookbook for the Hilltop Dr remodel — browse options, compare finishes, and send your picks to Justin."/>
+<link rel="icon" href="/favicon.ico"/>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#0f172a; --royal:#1e3a8a; --accent:#3b82f6; --accent-soft:#dbeafe;
+  --bg:#f1f5f9; --card:#ffffff; --ink:#0f172a; --mut:#64748b; --line:#e2e8f0;
+  --budget:#64748b; --mid:#2563eb; --prem:#b45309;
+  --ok:#059669; --radius:14px;
+  --shadow:0 1px 2px rgba(15,23,42,.06),0 8px 24px -12px rgba(15,23,42,.18);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Inter',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55;-webkit-font-smoothing:antialiased;padding-bottom:76px}
+a{color:var(--accent)}
+img{display:block}
+.wrap{max-width:1160px;margin:0 auto;padding:0 20px}
+
+/* ===== top utility bar ===== */
+.topbar{position:sticky;top:0;z-index:60;background:rgba(15,23,42,.92);backdrop-filter:blur(10px);border-bottom:1px solid rgba(59,130,246,.35)}
+.topbar-in{max-width:1160px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.brandmark{color:#fff;font-weight:800;font-size:14px;letter-spacing:.02em;display:flex;align-items:center;gap:8px;margin-right:auto}
+.brandmark .dot{width:9px;height:9px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px var(--accent)}
+.tbtn{display:inline-flex;align-items:center;gap:7px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);color:#fff;font:600 12.5px 'Inter';padding:8px 13px;border-radius:999px;cursor:pointer;text-decoration:none;transition:.18s}
+.tbtn:hover{background:var(--accent);border-color:var(--accent)}
+.tbtn svg{width:14px;height:14px}
+
+/* ===== hero ===== */
+.hero{background:linear-gradient(135deg,var(--navy) 0%,#172554 45%,var(--royal) 100%);color:#fff;padding:64px 0 56px;border-bottom:4px solid var(--accent)}
+.hero .pill{display:inline-flex;align-items:center;gap:8px;background:rgba(59,130,246,.18);border:1px solid rgba(96,165,250,.45);color:#bfdbfe;font:600 11.5px 'Inter';letter-spacing:.08em;text-transform:uppercase;padding:7px 14px;border-radius:999px;margin-bottom:22px}
+.hero h1{font-size:clamp(28px,4.5vw,44px);font-weight:800;letter-spacing:-.02em;line-height:1.12;margin-bottom:14px}
+.hero .sub{color:#bfdbfe;font-size:16px;max-width:640px;font-weight:400}
+.hero .meta{margin-top:26px;display:flex;gap:26px;flex-wrap:wrap;font-size:13.5px;color:#93c5fd}
+.hero .meta b{color:#fff;font-weight:600}
+.howto{margin-top:30px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);border-radius:var(--radius);padding:14px 18px;font-size:14px;color:#e0e7ff;display:flex;gap:10px;align-items:flex-start;max-width:720px}
+.howto b{color:#fff}
+
+/* ===== section scaffolding ===== */
+section.block{padding:44px 0 8px}
+.kicker{font:700 11.5px 'Inter';letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin-bottom:8px}
+h2.sec{font-size:clamp(21px,3vw,28px);font-weight:800;letter-spacing:-.01em;margin-bottom:6px}
+.secnote{color:var(--mut);font-size:14.5px;max-width:760px}
+
+/* ===== palette callout ===== */
+.palette{background:var(--navy);border-radius:18px;color:#e2e8f0;padding:26px 28px;display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:center;box-shadow:var(--shadow);margin-top:24px}
+.palette .row-of-swatches{display:flex;gap:8px}
+.palette .mini{width:52px;height:52px;border-radius:12px;border:2px solid rgba(255,255,255,.25);position:relative;flex:0 0 auto}
+.palette .mini i{position:absolute;bottom:-20px;left:50%;transform:translateX(-50%);font:600 9px 'Inter';color:#94a3b8;white-space:nowrap;font-style:normal}
+.palette h3{color:#fff;font-size:16.5px;margin-bottom:4px}
+.palette p{font-size:13.5px;color:#cbd5e1}
+.palette .miniwrap{padding-bottom:22px}
+
+/* ===== scope cards ===== */
+.scope{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-top:22px}
+.scard{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px 22px;box-shadow:var(--shadow)}
+.scard .stagetag{font:700 11px 'Inter';letter-spacing:.1em;color:var(--accent);text-transform:uppercase}
+.scard h3{font-size:16.5px;font-weight:700;margin:6px 0 8px}
+.scard ul{list-style:none;font-size:13.5px;color:#475569}
+.scard li{padding-left:18px;position:relative;margin-bottom:4px}
+.scard li::before{content:"";position:absolute;left:0;top:9px;width:7px;height:7px;border-radius:2px;background:var(--accent-soft);border:1.5px solid var(--accent)}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-top:18px}
+.note{background:#fffbeb;border:1px solid #fde68a;border-radius:var(--radius);padding:16px 18px;font-size:13.5px;color:#78350f;display:flex;gap:10px}
+.note b{color:#92400e}
+.note svg{flex:0 0 18px;width:18px;height:18px;margin-top:2px}
+
+/* ===== sticky room nav ===== */
+.roomnav{position:sticky;top:49px;z-index:50;background:rgba(241,245,249,.92);backdrop-filter:blur(8px);padding:12px 0;border-bottom:1px solid var(--line);margin-top:30px}
+.roomnav .chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.roomnav .chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;font:600 12.5px 'Inter';color:#334155;text-decoration:none;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:#fff;transition:.15s}
+.chip:hover{border-color:var(--accent);color:var(--accent)}
+
+/* ===== rooms & categories ===== */
+.roomhead{padding-top:38px;display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.roomnum{font:800 11px 'Inter';letter-spacing:.12em;color:#fff;background:var(--navy);padding:6px 12px;border-radius:999px;text-transform:uppercase}
+.roomhead h2{font-size:clamp(20px,3vw,26px);font-weight:800;letter-spacing:-.01em}
+.roomhead .tag{font-size:13px;color:var(--mut)}
+.cat{margin-top:26px}
+.cathead{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;border-left:4px solid var(--accent);padding-left:12px;margin-bottom:14px}
+.cathead h3{font-size:17px;font-weight:700}
+.cathead .hint{font-size:12px;color:var(--mut)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(258px,1fr));gap:16px}
+
+/* ===== product card ===== */
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:var(--radius);overflow:hidden;display:flex;flex-direction:column;position:relative;transition:box-shadow .2s,border-color .2s,transform .2s}
+.card:hover{box-shadow:var(--shadow);transform:translateY(-2px)}
+.card.picked{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft),var(--shadow)}
+.media{height:158px;position:relative;background:#e2e8f0}
+.media img{width:100%;height:100%;object-fit:cover}
+.swatch{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:linear-gradient(150deg,var(--sw1,#94a3b8),var(--sw2,#475569));position:relative;overflow:hidden}
+.swatch::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.22) 45%,transparent 60%)}
+.swatch svg{width:38px;height:38px;color:rgba(255,255,255,.92);position:relative;z-index:1}
+.swatch .sname{position:relative;z-index:1;font:600 11px 'Inter';letter-spacing:.06em;text-transform:uppercase;color:rgba(255,255,255,.9);text-align:center;padding:0 10px}
+.tier{position:absolute;top:10px;left:10px;z-index:2;font:800 10px 'Inter';letter-spacing:.08em;text-transform:uppercase;color:#fff;padding:5px 10px;border-radius:999px}
+.tier.budget{background:var(--budget)} .tier.mid{background:var(--mid)} .tier.prem{background:var(--prem)}
+.suggested{position:absolute;top:10px;right:10px;z-index:2;background:#fbbf24;color:#451a03;font:800 10px 'Inter';letter-spacing:.05em;padding:5px 9px;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.pick{position:absolute;bottom:10px;right:10px;z-index:2}
+.pick input{position:absolute;opacity:0;pointer-events:none}
+.pick label{display:flex;align-items:center;gap:6px;background:rgba(15,23,42,.82);color:#fff;font:700 11px 'Inter';padding:7px 11px;border-radius:999px;cursor:pointer;backdrop-filter:blur(4px);border:1.5px solid rgba(255,255,255,.35);transition:.15s}
+.pick label::before{content:"";width:12px;height:12px;border-radius:50%;border:2px solid #fff;display:inline-block}
+.pick input:checked+label{background:var(--accent);border-color:#fff}
+.pick input:checked+label::before{background:#fff;box-shadow:inset 0 0 0 2px var(--accent)}
+.card .body{padding:15px 16px 16px;display:flex;flex-direction:column;gap:8px;flex:1}
+.card h4{font-size:14.5px;font-weight:700;line-height:1.35}
+.price{font-size:17px;font-weight:800;color:var(--navy)}
+.price small{font-size:11px;font-weight:600;color:var(--mut)}
+.pmeta{font-size:11.5px;color:var(--mut);font-family:ui-monospace,Consolas,monospace}
+.pdesc{font-size:12.8px;color:#475569;flex:1}
+.chipsv{display:flex;gap:6px;flex-wrap:wrap}
+.chipsv a{font:600 11px 'Inter';color:var(--royal);background:var(--accent-soft);padding:4px 9px;border-radius:999px;text-decoration:none}
+.chipsv a:hover{background:var(--accent);color:#fff}
+.hdlink{display:inline-flex;align-items:center;justify-content:center;gap:7px;margin-top:6px;background:var(--navy);color:#fff;font:700 12.5px 'Inter';padding:10px 14px;border-radius:9px;text-decoration:none;transition:.15s}
+.hdlink:hover{background:var(--accent)}
+.hdlink svg{width:13px;height:13px}
+.samenote{display:flex;align-items:center;gap:10px;background:#fff;border:1.5px dashed var(--accent);border-radius:var(--radius);padding:16px 18px;font-size:13.5px;color:#334155}
+.samenote svg{flex:0 0 22px;width:22px;height:22px;color:var(--accent)}
+.samenote b{color:var(--navy)}
+
+/* ===== pick tray ===== */
+.tray{position:fixed;left:0;right:0;bottom:0;z-index:70;background:rgba(15,23,42,.96);backdrop-filter:blur(12px);border-top:2px solid var(--accent);color:#fff}
+.tray-in{max-width:1160px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.tray .count{font:800 13px 'Inter'}
+.tray .count span{color:#93c5fd;font-weight:600}
+.tray .sub{font:700 13px 'Inter';color:#fff;background:rgba(59,130,246,.2);border:1px solid rgba(96,165,250,.4);padding:5px 12px;border-radius:999px}
+.tray .sub small{font-weight:600;color:#bfdbfe}
+.tray .acts{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.abtn{border:none;cursor:pointer;font:700 12.5px 'Inter';padding:9px 15px;border-radius:999px;display:inline-flex;align-items:center;gap:7px;transition:.15s}
+.abtn.ghost{background:rgba(255,255,255,.1);color:#e2e8f0;border:1px solid rgba(255,255,255,.25)}
+.abtn.ghost:hover{background:rgba(255,255,255,.22)}
+.abtn.main{background:var(--accent);color:#fff}
+.abtn.main:hover{background:#2563eb}
+.abtn svg{width:14px;height:14px}
+
+/* ===== drawer ===== */
+.drawer{position:fixed;inset:0;z-index:80;display:none}
+.drawer.open{display:block}
+.scrim{position:absolute;inset:0;background:rgba(15,23,42,.6);backdrop-filter:blur(3px)}
+.panel{position:absolute;left:0;right:0;bottom:0;max-height:82vh;overflow:auto;background:#fff;border-radius:20px 20px 0 0;box-shadow:0 -10px 50px rgba(0,0,0,.3)}
+.panel-in{max-width:760px;margin:0 auto;padding:26px 24px 34px}
+.panel .grab{width:44px;height:5px;border-radius:99px;background:#cbd5e1;margin:0 auto 18px}
+.panel h3{font-size:20px;font-weight:800}
+.panel .sub2{color:var(--mut);font-size:13.5px;margin-bottom:16px}
+.pickgroup{margin:16px 0}
+.pickgroup .pg-title{font:800 11px 'Inter';letter-spacing:.1em;text-transform:uppercase;color:var(--mut);margin-bottom:8px}
+.pickrow{display:flex;align-items:center;gap:12px;padding:10px 4px;border-bottom:1px solid var(--line);font-size:13.5px}
+.pickrow .nm{flex:1}
+.pickrow .nm b{font-weight:700}
+.pickrow .nm i{display:block;font-style:normal;color:var(--mut);font-size:11.5px}
+.pickrow .pr{font-weight:800;white-space:nowrap}
+.pickrow .rm{border:none;background:none;color:#94a3b8;font-size:17px;cursor:pointer;line-height:1;padding:4px}
+.pickrow .rm:hover{color:#ef4444}
+.totrow{display:flex;justify-content:space-between;align-items:center;margin-top:16px;background:var(--accent-soft);border-radius:12px;padding:14px 18px}
+.totrow .lab{font:700 12px 'Inter';color:var(--royal);text-transform:uppercase;letter-spacing:.06em}
+.totrow .amt{font-size:22px;font-weight:800;color:var(--navy)}
+.totrow .fine{width:100%;font-size:11px;color:var(--mut);margin-top:2px}
+.panel .panel-acts{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
+.bigbtn{flex:1;min-width:200px;display:inline-flex;align-items:center;justify-content:center;gap:8px;border:none;cursor:pointer;font:700 14px 'Inter';padding:14px;border-radius:12px;text-decoration:none;transition:.15s}
+.bigbtn.primary{background:var(--navy);color:#fff}
+.bigbtn.primary:hover{background:var(--accent)}
+.bigbtn.ghost2{background:#f1f5f9;color:var(--navy);border:1.5px solid var(--line)}
+.bigbtn.ghost2:hover{border-color:var(--accent)}
+.empty{padding:26px;text-align:center;color:var(--mut);font-size:14px}
+.toast{position:fixed;bottom:86px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--navy);color:#fff;font:600 13px 'Inter';padding:11px 20px;border-radius:999px;border:1px solid var(--accent);opacity:0;transition:.25s;z-index:90;pointer-events:none}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ===== footer ===== */
+footer{margin-top:56px;background:var(--navy);color:#cbd5e1;padding:34px 0 96px;text-align:center;font-size:13.5px}
+footer .fb{color:#fff;font-weight:800;font-size:15px;margin-bottom:8px}
+footer a{color:#93c5fd;text-decoration:none}
+footer a:hover{color:#fff}
+footer .sep{color:#475569;margin:0 7px}
+
+@media (max-width:640px){
+  .hero{padding:44px 0 40px}
+  .tray .sub{display:none}
+  .palette{grid-template-columns:1fr}
+}
+@media print{
+  body{padding-bottom:0;background:#fff}
+  .topbar,.tray,.roomnav,.drawer,.toast,.pick,.howto{display:none!important}
+  .hero{background:#0f172a!important;-webkit-print-color-adjust:exact;print-color-adjust:exact;color:#fff;padding:28px 0}
+  .card{break-inside:avoid}
+  .grid{grid-template-columns:repeat(3,1fr)}
+}
+</style>
+</head>
+<body>
+
+<!-- ================= TOP UTILITY BAR ================= -->
+<div class="topbar">
+  <div class="topbar-in">
+    <span class="brandmark"><span class="dot"></span>WATTS SAFETY INSTALLS</span>
+    <button class="tbtn" id="copyEmail"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>Copy Visual Email</button>
+    <button class="tbtn" id="copySms"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Copy SMS Text</button>
+    <button class="tbtn" onclick="window.print()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>Print / PDF</button>
+  </div>
+</div>
+
+<!-- ================= HERO ================= -->
+<header class="hero">
+  <div class="wrap">
+    <span class="pill">Home Depot Pro Referral Partner &nbsp;•&nbsp; NE Reg #54690-26</span>
+    <h1>Your Product Selection Lookbook</h1>
+    <p class="sub">Every option below was hand-picked for your remodel at <b>1611 Hilltop Dr, Lincoln, NE 68521</b> — organized by room, priced by materials only, and linked straight to Home Depot so you can see the real item.</p>
+    <div class="meta">
+      <span>Prepared for <b>Cindy Thomas</b></span>
+      <span>By <b>Justin Watts — Watts Safety Installs</b></span>
+      <span><b>(405) 410-6402</b></span>
+    </div>
+    <div class="howto">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#93c5fd" stroke-width="2" style="flex:0 0 20px;margin-top:1px"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+      <div><b>How this works:</b> tap <b>“＋ Pick”</b> on any option you like — one pick per category. Your list builds at the bottom of the screen with a running materials estimate. When you're done, hit <b>“Email My Selections”</b> and your picks come straight to me.</div>
+    </div>
+  </div>
+</header>
+
+<!-- ================= PALETTE CALLOUT ================= -->
+<div class="wrap">
+  <div class="palette">
+    <div class="miniwrap">
+      <div class="row-of-swatches">
+        <div class="mini" style="background:linear-gradient(150deg,#7c8794,#4b5563)"><i>Slate vinyl</i></div>
+        <div class="mini" style="background:linear-gradient(150deg,#9aa3ad,#6b7280)"><i>Ash Gray top</i></div>
+        <div class="mini" style="background:linear-gradient(150deg,#5b6470,#33404d)"><i>12×24 tile</i></div>
+        <div class="mini" style="background:linear-gradient(150deg,#d7dde3,#9aa5b1)"><i>Brushed nickel</i></div>
+      </div>
+    </div>
+    <div>
+      <h3>One palette, both bathrooms.</h3>
+      <p>Bathroom&nbsp;#1 and Bathroom&nbsp;#2 share the <b>same waterproof slate-grey vinyl flooring</b>, the <b>same Ash Gray solid-surface vanity tops</b> (where the sink bowl is the exact same grey material as the counter — no white plastic bowl look), the <b>same 12″×24″ slate-grey porcelain base skirting</b>, and <b>Spot-Resist Brushed Nickel</b> fixtures throughout — so the whole upstairs reads as one coordinated design.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ================= PROJECT AT A GLANCE ================= -->
+<section class="block wrap">
+  <div class="kicker">Your remodel</div>
+  <h2 class="sec">Your Project at a Glance</h2>
+  <p class="secnote">Here's the work planned — prices aren't listed here on purpose. Pick your materials below first, then I'll build your written quote around exactly what you chose.</p>
+  <div class="scope">
+    <div class="scard">
+      <span class="stagetag">Stage 1</span>
+      <h3>Upstairs Bathroom #1 — Light Remodel &amp; Tub Refresh</h3>
+      <ul>
+        <li>49″ color-matched vanity top (sink bowl same grey as the counter)</li>
+        <li>New brushed-nickel faucet + comfort-height ADA elongated toilet</li>
+        <li>Tub &amp; surround spray refinish wrapped in a 12″×24″ tile base skirt</li>
+        <li>~37 sq ft waterproof slate-grey vinyl flooring</li>
+        <li>Your light fixture installed, new exhaust fan on existing wiring</li>
+        <li>New door, casing, baseboard &amp; quarter round; faceplates; drywall patch</li>
+      </ul>
+    </div>
+    <div class="scard">
+      <span class="stagetag">Stage 2</span>
+      <h3>Upstairs Bathroom #2 — Walk-In Shower Conversion</h3>
+      <ul>
+        <li>48″×34″ low-threshold walk-in shower, exposed brushed-nickel rollers</li>
+        <li>Rain + handheld shower system in matching brushed nickel</li>
+        <li>Same ~57 sq ft slate vinyl floor + matching 12″×24″ curb skirt</li>
+        <li>49″ color-matched vanity top — same top as Bath #1 (both vanities are the same size)</li>
+        <li>Connects to your existing plumbing in place — nothing moved</li>
+        <li>New door, trim, exhaust fan &amp; switches</li>
+      </ul>
+    </div>
+    <div class="scard">
+      <span class="stagetag">Stage 3</span>
+      <h3>Basement Ceiling &amp; Lighting — 32′ × 12′</h3>
+      <ul>
+        <li>Remove leftover drop-ceiling grid tracks, patch nail holes</li>
+        <li>6 flush-mount LED lights, 3 new outlets, code smoke alarm</li>
+        <li>~415 sq ft fresh ½″ drywall, ready for paint</li>
+        <li><b>Standard stock materials — nothing here to pick</b></li>
+      </ul>
+    </div>
+  </div>
+  <div class="notes">
+    <div class="note">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
+      <div><b>Like-for-like scope.</b> Everything replaces what exists, in the same spot — no walls moved, no city permits, per your preference.</div>
+    </div>
+    <div class="note">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
+      <div><b>30-year plumbing, honest heads-up.</b> If opening Bath #2 shows deteriorated piping or the drain needs relocating, that becomes a written Change Order + City of Lincoln permit — you'd approve it before any extra work.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= STICKY ROOM NAV ================= -->
+<nav class="roomnav"><div class="wrap"><div class="chips" id="roomChips"></div></div></nav>
+
+<!-- ================= CATALOG (rendered) ================= -->
+<main id="catalog" class="wrap"></main>
+
+<!-- ================= FOOTER ================= -->
+<footer>
+  <div class="fb">Watts Safety Installs</div>
+  <div>
+    Justin Watts <span class="sep">•</span> <a href="tel:4054106402">(405) 410-6402</a> <span class="sep">•</span>
+    <a href="mailto:Justin.Watts@wattsatpcontractor.com">Justin.Watts@wattsatpcontractor.com</a>
+  </div>
+  <div style="margin-top:6px">
+    <a href="https://wattssafetyinstalls.com">wattssafetyinstalls.com</a> <span class="sep">•</span>
+    <a href="https://wattsatpcontractor.com">wattsatpcontractor.com</a>
+  </div>
+  <div style="margin-top:14px;color:#64748b;font-size:12px">© <span id="yr"></span> Watts Safety Installs — Nebraska Registered Contractor #54690-26 • Selections &amp; prices are estimates, confirmed at order time.</div>
+</footer>
+
+<!-- ================= PICK TRAY ================= -->
+<div class="tray">
+  <div class="tray-in">
+    <div class="count" id="pickCount">0 picks <span>— tap “＋ Pick” on options above</span></div>
+    <div class="sub" id="pickSub" hidden>≈ $0 <small>materials est.</small></div>
+    <div class="acts">
+      <button class="abtn ghost" id="reviewBtn" disabled>Review my picks</button>
+      <button class="abtn main" id="emailBtn" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>Email My Selections</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= REVIEW DRAWER ================= -->
+<div class="drawer" id="drawer">
+  <div class="scrim" id="scrim"></div>
+  <div class="panel"><div class="panel-in">
+    <div class="grab"></div>
+    <h3>My Selections</h3>
+    <div class="sub2">Review the list below — then send it to Justin in one tap, or copy it to paste anywhere.</div>
+    <div id="pickList"></div>
+    <div class="totrow" id="totRow">
+      <div><div class="lab">Materials estimate (your picks)</div><div class="fine">Materials only — no labor, delivery, or project fees. Final pricing confirmed in your written quote.</div></div>
+      <div class="amt" id="totAmt">$0</div>
+    </div>
+    <div class="panel-acts">
+      <button class="bigbtn primary" id="emailBtn2"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>Email My Selections to Justin</button>
+      <button class="bigbtn ghost2" id="copyPicks"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Copy My Selections</button>
+    </div>
+  </div></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* =============================================================================
+   CLIENT TEMPLATE — everything below is driven by this data.
+   For the next client: copy this file, swap CLIENT + ROOMS, done.
+   Prices = materials only. ~ = estimate. Suggested = the option the quote assumes.
+============================================================================= */
+const PAGE = {
+  client: "Cindy Thomas",
+  emailTo: "Justin.Watts@wattsatpcontractor.com",
+  liveUrl: "https://wattsatpcontractor.com/proposals/cindy-thomas/",
+  sms: "Hi Cindy! Your Watts Safety Installs product lookbook is ready — browse the options for both bathrooms (photos, real Home Depot links, prices) here: https://wattsatpcontractor.com/proposals/cindy-thomas/ — tap “Pick” on what you like, then “Email My Selections” sends them to me. — Justin"
+};
+
+const ROOMS = [
+{ id:"bath1", num:"Room 1", title:"Upstairs Bathroom #1", tag:"Primary tub bath — light remodel", cats:[
+  { name:"Vanity Top — Color-Matched Integrated Basin · 49″×22″ (needed in BOTH baths)", hint:"pick one · counts ×2", qty:2, qtyNote:"×2 — one per bathroom", opts:[
+    { tier:"budget", name:"CASAINC 47″×19″ Matte Grey Solid Surface Top, Integrated Basin", price:499, model:"CAFS140-1200GR", int:"342130119", url:"https://www.homedepot.com/p/CASAINC-47-in-W-x-19-in-D-Solid-Surface-Vanity-Top-with-Integrated-Rectangular-Sink-in-Matte-Grey-Single-Hole-CAFS140-1200GR/342130119", sw:["#8b939e","#5f6873","Matte grey solid surface"], icon:"vanity", desc:"The one-piece grey top look at the lowest price — sink basin is molded from the same grey material. Note: fits shallower 18″–18.5″ cabinets only." },
+    { tier:"budget", name:"Special-Order 49″ Cultured Marble Top w/ Color-Matched Bowl", price:450, est:true, model:"HD Bath Desk", int:"—", url:"https://www.homedepot.com/b/Bath-Bathroom-Vanities-Bathroom-Vanity-Tops/Gray/49-Inch-Vanity-Top/N-5yc1vZcfvfZ1z0lg24Z1z1tigt", sw:["#98a0ab","#6b7280","Cultured marble — grey"], icon:"vanity", desc:"Ordered at Home Depot's Bath Desk — bowl made from the same grey pour as the top. Comes in Slate Vein, Charcoal Swirl, or Fog Grey.", variants:[{l:"Browse grey 49″ tops",u:"https://www.homedepot.com/b/Bath-Bathroom-Vanities-Bathroom-Vanity-Tops/Gray/49-Inch-Vanity-Top/N-5yc1vZcfvfZ1z0lg24Z1z1tigt"}] },
+    { tier:"mid", suggested:true, name:"Swan Contour 49″×22″ Solid Surface — Square Basin, Ash Gray", price:760, model:"CV02249-203", int:"337488161", url:"https://www.homedepot.com/p/Swan-Contour-49-in-W-x-22-in-D-Solid-Surface-Square-Single-Sink-Vanity-Top-in-Ash-Gray-CV02249-203/337488161", img:"img/contour49.jpg", desc:"The recommended pick. One solid slab of Ash Gray — the bowl is literally the same material as the counter, so there's no seam and nothing to stain or chip. Square basin keeps it modern." },
+    { tier:"mid", name:"Swan Ellipse 49″×22″ Solid Surface — Oval Basin, Ash Gray", price:696, model:"VT02249-203", int:"337488160", url:"https://www.homedepot.com/p/Swan-Ellipse-49-in-W-x-22-in-D-Solid-Surface-Round-Single-Sink-Vanity-Top-in-Ash-Gray-VT02249-203/337488160", img:"img/ellipse49.jpg", desc:"Same Ash Gray slab and color-matched bowl, with a softer oval basin shape instead of the squared one." },
+    { tier:"prem", name:"Swan Chesapeake 49″ — Gray Granite / Concrete Aggregate", price:850, est:true, model:"CH-series", int:"—", url:"https://www.homedepot.com/b/Bath-Bathroom-Vanities-Bathroom-Vanity-Tops/Swan/Gray/N-5yc1vZcfvfZ12lZ1z0lg24", sw:["#7e8288","#54585e","Granite aggregate"], icon:"vanity", desc:"Same solid-surface build with a granite-fleck aggregate finish — more depth and sparkle in the grey." },
+    { tier:"prem", name:"Custom Dark Slate Solid Surface Top — 49″", price:1025, est:true, model:"Special order", int:"—", url:"https://www.homedepot.com/b/Bath-Bathroom-Vanities-Bathroom-Vanity-Tops/Swan/Gray/N-5yc1vZcfvfZ12lZ1z0lg24", sw:["#4b5563","#1f2937","Dark slate custom"], icon:"vanity", desc:"Deepest grey option — custom-poured to your exact cabinet footprint, matching bowl included. Longest lead time." }
+  ]},
+  { name:"Waterproof Slate-Grey Vinyl Flooring · 5 cases total (2 for Bath #1 + 3 for Bath #2)", hint:"pick one · counts ×5 cases", qty:5, qtyNote:"×5 cases — both bathrooms", opts:[
+    { tier:"budget", name:"TrafficMaster Winding Brook Gray 6 MIL LVP", price:42.87, unit:"/case", model:"VTRHDWINBRO6X36", int:"312650275", url:"https://www.homedepot.com/p/TrafficMaster-Winding-Brook-6-MIL-x-6-in-W-x-36-in-L-Click-Lock-Waterproof-Luxury-Vinyl-Plank-Flooring-23-95-sqft-case-VTRHDWINBRO6X36/312650275", sw:["#8a8f98","#5c636d","Grey wood-look plank"], icon:"floor", desc:"Click-lock waterproof plank, grey wood-grain look. Thinner 6 MIL wear layer — fine for a low-traffic bath." },
+    { tier:"budget", name:"TrafficMaster Sheridan Slate 12″×24″ LVT", price:50.13, unit:"/case", model:"51912", int:"203539526", url:"https://www.homedepot.com/p/TrafficMaster-Sheridan-Slate-12-in-x-24-in-Luxury-Vinyl-Tile-Flooring-24-sq-ft-case-51912/203539526", sw:["#6e7681","#454b54","Slate-look tile"], icon:"floor", desc:"Glue-free GripStrip tiles that look like cut slate. Water-resistant, installs fast over the existing floor." },
+    { tier:"mid", suggested:true, name:"Lifeproof Overlook Slate 22 MIL Vinyl Tile · 11.9″×23.8″", price:58.13, unit:"/case", model:"SI584102", int:"327186727", url:"https://www.homedepot.com/p/Lifeproof-Overlook-Slate-22-MIL-x-11-9-in-W-x-23-8-in-L-Click-Lock-Waterproof-Vinyl-Tile-Flooring-17-7-sqft-case-SI584102/327186727", sw:["#69707c","#3f4652","Overlook slate"], icon:"floor", desc:"The recommended floor — 22 MIL wear layer (3× thicker than budget), fully waterproof, real slate look. Runs through both bathrooms so they match." },
+    { tier:"mid", name:"Lifeproof Overlook Slate 22 MIL — Large Format 18.5″×37″", price:70.48, unit:"/case", model:"SL584102", int:"327715856", url:"https://www.homedepot.com/p/Lifeproof-Overlook-Slate-22-MIL-x-18-5-in-W-x-37-in-L-Click-Lock-Waterproof-Vinyl-Tile-Flooring-19-1-sq-ft-case-SL584102/327715856", sw:["#69707c","#3f4652","Same slate, bigger tile"], icon:"floor", desc:"Same Overlook Slate color and 22 MIL toughness in an oversized tile — fewer seams, more dramatic look." },
+    { tier:"mid", name:"Lifeproof Coloda Ridge Slate 22 MIL", price:69.58, unit:"/case", model:"652252103", int:"331285431", url:"https://www.homedepot.com/p/Lifeproof-Coloda-Ridge-Slate-22-MIL-9-06-in-W-x-48-03-in-L-Waterproof-Click-Lock-Vinyl-Tile-Flooring-21-15-sq-ft-Case-652252103/331285431", sw:["#5d6672","#333a45","Coloda ridge slate"], icon:"floor", desc:"Alternate slate colorway in the same 22 MIL Lifeproof line — slightly cooler, more uniform grey." },
+    { tier:"prem", name:"ASPEN Slate 40 MIL Rigid-Core LVP", price:102.14, unit:"/case", model:"A31076", int:"344741163", url:"https://www.homedepot.com/p/ASPEN-FLOORING-Slate-40-MIL-x-9-65-in-W-x-72-in-L-Click-Lock-Waterproof-Rigid-Core-Luxury-Vinyl-Plank-Flooring-26-95-sq-ft-Case-A31076/344741163", sw:["#4e5660","#232a33","40-mil slate"], icon:"floor", desc:"The toughest option — commercial-grade 40 MIL wear layer and rigid stone core. Basically indestructible in a bathroom." },
+    { tier:"prem", name:"Lifeproof Heavy Stone-Core Slate", price:85, est:true, unit:"/case", model:"varies", int:"—", url:"https://www.homedepot.com/s/Lifeproof%20stone%20core%20slate%20tile", sw:["#565e69","#2c333d","Stone-core slate"], icon:"floor", desc:"Lifeproof's heaviest-duty core option — ask me and I'll pull the exact current SKU." }
+  ]},
+  { name:"12″×24″ Slate-Grey Porcelain — Tub Skirt + Shower Curb · 2 cases total", hint:"pick one · counts ×2 cases", qty:2, qtyNote:"×2 cases — tub skirt + Bath #2 curb", opts:[
+    { tier:"budget", name:"Daltile Cascade Ridge Slate 12″×24″ Ceramic", price:26.91, unit:"/case", model:"CR081224HD1PV", int:"303517940", url:"https://www.homedepot.com/p/Daltile-Cascade-Ridge-Slate-12-in-x-24-in-Glazed-Ceramic-Floor-and-Wall-Tile-15-04-sq-ft-case-CR081224HD1PV/303517940", sw:["#7a828c","#4a515b","Cascade ridge slate"], icon:"tile", desc:"Slate-look glazed ceramic — the affordable way to get the wrapped-tile skirt on your tub base." },
+    { tier:"budget", name:"MSI Pewter / Charcoal 12″×24″ Ceramic", price:26, est:true, unit:"/case", model:"varies", int:"—", url:"https://www.homedepot.com/b/Flooring-Tile/Gray/12x24/N-5yc1vZar0yZ1z0jooaZ1z118bp", sw:["#767e88","#434a54","Pewter tile"], icon:"tile", desc:"Comparable budget ceramic in a cooler pewter-charcoal grey — browse in-store for exact shade." },
+    { tier:"mid", suggested:true, name:"Florida Tile Longitude Slate Grey 12″×24″ Matte Porcelain", price:33.91, unit:"/case", model:"CHDEAJ0412X24", int:"308323177", url:"https://www.homedepot.com/p/Florida-Tile-Home-Collection-Longitude-Slate-Grey-12-in-x-24-in-Matte-Porcelain-Floor-and-Wall-Tile-13-62-sq-ft-case-CHDEAJ0412X24/308323177", sw:["#6f7c8c","#3f4652","Longitude slate"], icon:"tile", desc:"The recommended skirt tile — true porcelain (harder + more water-proof than ceramic), matte slate finish that hides water spots. Also comes in Charcoal & Ash.", variants:[{l:"Longitude Charcoal",u:"https://www.homedepot.com/s/Florida%20Tile%20Longitude%20Charcoal%2012x24"},{l:"Longitude Ash",u:"https://www.homedepot.com/s/Florida%20Tile%20Longitude%20Ash%2012x24"}] },
+    { tier:"mid", name:"Corso Italia Slate Gray Matte 12″×24″ Porcelain", price:57.05, unit:"/case", model:"610010005269", int:"341336089", url:"https://www.homedepot.com/p/Corso-Italia-Slate-Gray-Matte-12-in-x-24-in-Stone-Look-Porcelain-Floor-and-Wall-Tile-13-56-sq-ft-Case-610010005269/341336089", sw:["#626b76","#343b44","Corso slate"], icon:"tile", desc:"Richer, more textured stone-look porcelain — slightly deeper grey than the Longitude." },
+    { tier:"prem", name:"Corso Italia Origin Slate Matte 12″×24″ Porcelain", price:58, est:true, unit:"/case", model:"610010004687", int:"343817344", url:"https://www.homedepot.com/p/Corso-Italia-Origin-Slate-Matte-12-in-x-24-in-Stone-Look-Porcelain-Floor-and-Wall-Tile-13-56-sq-ft-Case-610010004687/343817344", sw:["#5a636e","#2e3540","Origin slate"], icon:"tile", desc:"Corso's premium Origin line — sharper slate realism and tighter rectified edges for thin grout lines." },
+    { tier:"prem", name:"Daltile Natural Gauged Slate Stone 12″×24″", price:68, est:true, unit:"/case", model:"varies", int:"—", url:"https://www.homedepot.com/s/Daltile%20gauged%20slate%2012x24", sw:["#525a66","#242b35","Real slate stone"], icon:"tile", desc:"Actual quarried slate — real stone texture and color variation. Most premium feel; needs sealing." }
+  ]},
+  { name:"Sink Faucet — Spot-Resist Brushed Nickel", hint:"pick one", opts:[
+    { tier:"budget", name:"Glacier Bay Oswell Single-Handle — Brushed Nickel", price:73.70, model:"HD67958W-6104", int:"333017940", url:"https://www.homedepot.com/p/Glacier-Bay-Oswell-4-in-Centerset-Single-Handle-Bathroom-Faucet-in-Brushed-Nickel-HD67958W-6104/333017940", sw:["#cfd6dd","#8d97a2","Brushed nickel"], icon:"faucet", desc:"Clean single-handle faucet in the same brushed-nickel family — push pop-up drain included." },
+    { tier:"mid", suggested:true, name:"MOEN Banbury Single-Handle — Spot Resist Brushed Nickel", price:77, est:true, model:"84945SRN", int:"317882986", url:"https://www.homedepot.com/p/MOEN-Banbury-Single-Handle-Single-Hole-Bathroom-Faucet-in-Spot-Resist-Brushed-Nickel-84945SRN/317882986", sw:["#d3dae1","#8d97a2","Spot-resist nickel"], icon:"faucet", desc:"The recommended faucet — Moen's Spot Resist finish shrugs off fingerprints and water spots, lifetime warranty." },
+    { tier:"prem", name:"Delta Trinsic Single-Hole — Nickel", price:379, est:true, model:"559HA-PN-DST", int:"335980157", url:"https://www.homedepot.com/p/Delta-Trinsic-Single-Hole-Single-Handle-Bathroom-Faucet-with-Metal-Drain-Assembly-in-Polished-Nickel-559HA-PN-DST/335980157", sw:["#d9dee4","#98a1ab","Polished nickel"], icon:"faucet", desc:"Sleek designer profile, Delta's Diamond Seal valve built to outlast standard cartridges." }
+  ]},
+  { name:"Comfort-Height ADA Elongated Toilet", hint:"pick one", opts:[
+    { tier:"budget", name:"Glacier Bay 2-Piece Chair-Height Elongated", price:99, model:"N2428E", int:"204074796", url:"https://www.homedepot.com/p/Glacier-Bay-12-in-Rough-In-Two-Piece-1-28-GPF-Single-Flush-Elongated-Toilet-in-White-Seat-Included-N2428E/204074796", sw:["#f4f6f8","#c8d0d8","White vitreous"], icon:"toilet", desc:"Complete in-box toilet (seat, wax ring, bolts included) — chair height and elongated bowl for easier use." },
+    { tier:"mid", suggested:true, name:"KOHLER Highline — ADA Comfort Height, Concealed Trapway", price:285, est:true, model:"K-76301-0", int:"207196025", url:"https://www.homedepot.com/p/KOHLER-Highline-2-Piece-1-28-GPF-Single-Flush-Elongated-Toilet-in-White-K-76301-0/207196025", sw:["#f8fafc","#cbd5e1","Kohler white"], icon:"toilet", desc:"The recommended toilet — smooth concealed trapway (no dust-collecting curves), chair-height ADA bowl, Class Five flush." },
+    { tier:"prem", name:"TOTO Drake 1.28 GPF w/ SoftClose Seat", price:425, model:"MS776124CEG#01", int:"317577232", url:"https://www.homedepot.com/p/TOTO-Drake-12-in-Rough-In-Two-Piece-1-28-GPF-Single-Flush-Elongated-Toilet-in-Cotton-White-SoftClose-Seat-Included-MS776124CEG-01/317577232", sw:["#f8fafc","#d1d9e0","TOTO cotton"], icon:"toilet", desc:"The upgrade pick — Tornado flush system, CEFIONTECT glaze keeps the bowl cleaner, universal ADA height." }
+  ]}
+]},
+
+{ id:"bath2", num:"Room 2", title:"Upstairs Bathroom #2 — Hallway Bath", tag:"Walk-in shower conversion", cats:[
+  { name:"Vanity Top — same 49″ color-matched top as Bath #1", hint:"follows Room 1", opts:[
+    { tier:"mid", same:true, name:"49″ Color-Matched Vanity Top — one per bath (2 total)", desc:"Both vanities measure the same 49″ — whichever top you picked in Room 1 gets ordered twice, so the bathrooms match exactly.", sw:["#9aa3ad","#6b7280","Matches Bath #1"], icon:"vanity" }
+  ]},
+  { name:"Flooring & Curb Skirt — identical to Bath #1", hint:"follows Room 1", opts:[
+    { tier:"mid", same:true, name:"Slate Vinyl Floor — ~57 sq ft (3 cases)", desc:"Uses whatever flooring you picked for Bathroom #1 — same product, just three cases here instead of two.", sw:["#69707c","#3f4652","Matches Bath #1"], icon:"floor" },
+    { tier:"mid", same:true, name:"12″×24″ Porcelain Curb Skirt — ~15 sq ft (1 case)", desc:"Uses the same tile you picked for the Bath #1 tub skirt, wrapped on the shower curb.", sw:["#6f7c8c","#3f4652","Matches Bath #1"], icon:"tile" }
+  ]},
+  { name:"Walk-In Shower Kit — 48″×34″ low threshold, brushed-nickel exposed rollers", hint:"pick one", opts:[
+    { tier:"budget", name:"Delta Classic 400 — 48″×34″ Base + 3-Pc Surround, White", price:519.96, model:"BVS40048", int:"303329953", url:"https://www.homedepot.com/p/Delta-Classic-400-34-in-x-48-in-x-77-in-Shower-Kit-in-White-BVS40048/303329953", sw:["#f1f5f9","#c9d2db","High-gloss white"], icon:"shower", desc:"The value workhorse — glossy acrylic base + surround with 7 built-in shelves. Note: you'd add a separate shower door." },
+    { tier:"budget", name:"CRAFT+MAIN Cove 48″×34″ — Quarry Walls + Brushed Nickel Slider", price:1316, model:"GFS4834CBBN-QUC", int:"321097885", url:"https://www.homedepot.com/p/CRAFT-MAIN-Cove-Sliding-48-in-L-x-34-in-W-x-78-in-H-Center-Drain-Alcove-Shower-Stall-Kit-in-Quarry-and-Brushed-Nickel-Hardware-GFS4834CBBN-QUC/321097885", sw:["#8e95a0","#4f5661","Quarry grey walls"], icon:"shower", desc:"Complete kit — grey quarry-look walls, low-threshold base, and the barn-door-style brushed nickel glass slider all in one box." },
+    { tier:"mid", suggested:true, name:"CRAFT+MAIN Marina 48″×34″ — Slate Walls + Exposed-Roller BN Door", price:1446, model:"GFS4834MRBN-SLC", int:"318889872", url:"https://www.homedepot.com/p/CRAFT-MAIN-Marina-Sliding-48-in-L-x-34-in-W-x-78-in-H-Center-Drain-Alcove-Shower-Stall-Kit-in-Slate-and-Brushed-Nickel-Hardware-GFS4834MRBN-SLC/318889872", sw:["#5d6672","#2f3742","Slate walls + BN"], icon:"shower", desc:"The recommended kit — slate-finish wall panels with the exposed-roller frameless glass door in brushed nickel. Low step-in threshold for easy access.", variants:[{l:"Driftwood",u:"https://www.homedepot.com/p/CRAFT-MAIN-Marina-Sliding-48-in-L-x-34-in-W-x-78-in-H-Center-Drain-Alcove-Shower-Stall-Kit-in-Driftwood-and-Brushed-Nickel-Hardware-GFS4834MRBN-DRC/318889797"},{l:"Carrara White",u:"https://www.homedepot.com/p/CRAFT-MAIN-Marina-Sliding-48-in-L-x-34-in-W-x-78-in-H-Center-Drain-Alcove-Shower-Stall-Kit-in-Carrara-and-Brushed-Nickel-Hardware-GFS4834MRBN-CWC/318889855"}] },
+    { tier:"prem", name:"MAAX Utile — 48″ Composite Wall Surround, Metro Tux", price:1719, model:"107459-301-526-000", int:"334763436", url:"https://www.homedepot.com/p/MAAX-Utile-48-in-W-x-32-5-in-D-x-80-in-H-Composite-Direct-to-Stud-3-Piece-Alcove-Shower-Wall-Kit-in-Metro-Tux-107459-301-526-000/334763436", sw:["#3d434c","#15181d","Metro tux dark tile-look"], icon:"shower", desc:"Utile's solid composite panels with realistic textured 'Evergrout' lines — dark tuxedo tile look. Base + door priced separately." },
+    { tier:"prem", name:"Swanstone Solid-Surface Shower — Pan + Wall System", price:2150, est:true, model:"SF03448MD + walls", int:"202508816", url:"https://www.homedepot.com/p/Swan-34-in-x-48-in-Solid-Surface-Single-Threshold-Center-Drain-Shower-Pan-in-White-SF03448MD-010/202508816", sw:["#eef1f4","#c2cbd4","Swanstone solid"], icon:"shower", desc:"Same indestructible Swanstone as the vanity tops — compression-molded pan and walls with zero grout. Custom-ordered per color." }
+  ]},
+  { name:"Shower System — Rain + Handheld, Spot-Resist Brushed Nickel", hint:"pick one", opts:[
+    { tier:"budget", name:"Glacier Bay Fairway Tub/Shower Faucet w/ Valve — BN", price:73.99, model:"HD873X-2104", int:"300640751", url:"https://www.homedepot.com/p/Glacier-Bay-Fairway-1-Handle-3-Spray-Tub-and-Shower-Faucet-in-Brushed-Nickel-Valve-Included-HD873X-2104/300640751", sw:["#cfd6dd","#8d97a2","Brushed nickel"], icon:"showerhead", desc:"Complete valve + trim kit in brushed nickel — the budget-friendly plumbing backbone.", variants:[{l:"Add dual-handheld combo $45",u:"https://www.homedepot.com/s/HD58302-0304"}] },
+    { tier:"mid", suggested:true, name:"MOEN Ronan Magnetix 6-Spray Rain + Handheld — Spot-Resist BN", price:149.33, model:"82023SRN", int:"337561787", url:"https://www.homedepot.com/p/MOEN-Ronan-Single-Handle-6-Spray-Shower-Faucet-1-75-GPM-in-Spot-Resist-Brushed-Nickel-82023SRN/337561787", sw:["#d3dae1","#8d97a2","Spot-resist nickel"], icon:"showerhead", desc:"The recommended system — magnetic-dock handheld detaches with one hand, 6 sprays, valve included. Spot-Resist finish stays clean.", variants:[{l:"Trim-only version",u:"https://www.homedepot.com/s/82022SRN"}] },
+    { tier:"mid", name:"MOEN Halle / Attract Magnetix w/ Posi-Temp Valve", price:160, est:true, model:"82971SRN / 82975SRN", int:"327795729", url:"https://www.homedepot.com/s/MOEN%2082971SRN", sw:["#d3dae1","#8d97a2","Spot-resist nickel"], icon:"showerhead", desc:"Same Magnetix handheld tech in Moen's Halle/Attract lines — alternate styles if you prefer their look.", variants:[{l:"Halle",u:"https://www.homedepot.com/s/MOEN%2082971SRN"},{l:"Attract",u:"https://www.homedepot.com/s/MOEN%2082975SRN"}] },
+    { tier:"prem", name:"Delta HydroRain 2-in-1 — Rain + Handheld, SpotShield BN", price:119, model:"75699SN", int:"309810312", url:"https://www.homedepot.com/p/Delta-HydroRain-Two-in-One-4-Spray-Patterns-6-in-Wall-Mount-Dual-Shower-Heads-with-MagnaTite-in-SpotShield-Brushed-Nickel-75699SN/309810312", sw:["#d9dee4","#98a1ab","SpotShield nickel"], icon:"showerhead", desc:"Rain head and handheld docked as one unit — installs on a standard shower arm in minutes, magnetic docking." },
+    { tier:"prem", name:"MOEN Verso 7″ Dual Rain + Handheld — Infiniti Dial, BN", price:229.59, model:"220C3EPBN", int:"323206092", url:"https://www.homedepot.com/p/MOEN-Verso-8-Spray-7-in-Dual-Wall-Mount-Fixed-and-Handheld-Shower-Head-1-75-GPM-with-Infiniti-Dial-in-Brushed-Nickel-220C3EPBN/323206092", sw:["#d3dae1","#8d97a2","Verso nickel"], icon:"showerhead", desc:"Top-shelf combo — the Infiniti dial gives unlimited spray settings, pivoting rain head, magnetic dock wand." }
+  ]}
+]}
+];
+
+/* ===== icons ===== */
+const ICONS = {
+  vanity:'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="12" width="36" height="10" rx="2"/><path d="M10 22v14M38 22v14M24 12v6"/><ellipse cx="24" cy="17" rx="7" ry="3.4"/></svg>',
+  floor:'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="10" width="16" height="8"/><rect x="24" y="10" width="18" height="8"/><rect x="6" y="20" width="18" height="8"/><rect x="26" y="20" width="16" height="8"/><rect x="6" y="30" width="16" height="8"/><rect x="24" y="30" width="18" height="8"/></svg>',
+  tile:'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="8" width="14" height="14"/><rect x="26" y="8" width="14" height="14"/><rect x="8" y="26" width="14" height="14"/><rect x="26" y="26" width="14" height="14"/></svg>',
+  faucet:'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 40h28M24 40V22c0-8 4-12 12-12h4"/><path d="M36 10h8v6h-8zM20 30a4 4 0 0 1 8 0"/><path d="M33 24v3M38 24v3M43 24v3"/></svg>',
+  toilet:'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2"><rect x="10" y="6" width="9" height="16" rx="2"/><path d="M19 14h9a6 6 0 0 1 6 6v4a10 10 0 0 1-10 10h-4a8 8 0 0 1-8-8V22"/><path d="M19 22h15"/></svg>',
+  shower:'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="6" width="32" height="36" rx="3"/><path d="M24 6v36"/><path d="m20 24 8-8M20 32l8-8"/></svg>',
+  showerhead:'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 8h6l2 8H12l2-8zM34 8h6l2 8H32l2-8z"/><path d="M17 16v10a7 7 0 0 0 14 0V16"/><path d="M24 33v3M18 26v3M30 26v3M12 21v2M36 21v2"/></svg>'
+};
+
+const fmt = n => "$" + n.toLocaleString("en-US",{maximumFractionDigits:2});
+const picked = new Map(); // catId -> option index
+
+/* ===== render ===== */
+const catalog = document.getElementById("catalog");
+const chipsBar = document.getElementById("roomChips");
+let cardSeq = 0;
+
+ROOMS.forEach(room => {
+  // nav chips
+  chipsBar.insertAdjacentHTML("beforeend",
+    `<a class="chip" href="#${room.id}">${room.num} — ${room.title.replace("Upstairs ","")}</a>`);
+
+  let html = `<section class="block" id="${room.id}">
+    <div class="roomhead"><span class="roomnum">${room.num}</span><h2>${room.title}</h2><span class="tag">${room.tag}</span></div>`;
+
+  room.cats.forEach((cat, ci) => {
+    const catId = `${room.id}-c${ci}`;
+    html += `<div class="cat"><div class="cathead"><h3>${cat.name}</h3><span class="hint">${cat.hint}</span></div><div class="grid">`;
+    cat.opts.forEach((o, oi) => {
+      const oid = `${catId}-o${oi}`;
+      cardSeq++;
+      if (o.same) {
+        html += `<div class="samenote">${ICONS[o.icon]||""}<div><b>${o.name}.</b> ${o.desc}</div></div>`;
+        return;
+      }
+      const media = o.img
+        ? `<div class="media"><img src="${o.img}" alt="${o.name}" loading="lazy"></div>`
+        : `<div class="media"><div class="swatch" style="--sw1:${o.sw[0]};--sw2:${o.sw[1]}">${ICONS[o.icon]||""}<span class="sname">${o.sw[2]}</span></div></div>`;
+      const tierCls = o.tier==="mid"?"mid":o.tier;
+      const tierLbl = o.tier==="mid"?"Mid-Range":o.tier==="prem"?"Premium":"Budget";
+      html += `<div class="card" data-cat="${catId}">
+        ${media}
+        <span class="tier ${tierCls}">${tierLbl}</span>
+        ${o.suggested?'<span class="suggested">★ Suggested</span>':''}
+        <span class="pick"><input type="checkbox" id="${oid}" data-cat="${catId}" data-oi="${oi}" data-ci="${ci}" data-room="${room.id}"><label for="${oid}">＋ Pick</label></span>
+        <div class="body">
+          <h4>${o.name}</h4>
+          <div class="price">${o.est?"~":""}${fmt(o.price)}${o.unit?`<small> ${o.unit}</small>`:""}</div>
+          <div class="pmeta">Model ${o.model}${o.int&&o.int!=="—"?" · Internet #"+o.int:""}</div>
+          <p class="pdesc">${o.desc}</p>
+          ${o.variants?`<div class="chipsv">${o.variants.map(v=>`<a href="${v.u}" target="_blank" rel="noopener noreferrer">${v.l} ↗</a>`).join("")}</div>`:""}
+          <a class="hdlink" href="${o.url}" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M7 17 17 7M8 7h9v9"/></svg>View at Home Depot</a>
+        </div>
+      </div>`;
+    });
+    html += `</div></div>`;
+  });
+  html += `</section>`;
+  catalog.insertAdjacentHTML("beforeend", html);
+});
+
+/* ===== pick logic (one per category) ===== */
+const $ = s => document.querySelector(s);
+const tray = { count:$("#pickCount"), sub:$("#pickSub"), review:$("#reviewBtn"), email:$("#emailBtn") };
+
+document.addEventListener("change", e => {
+  const cb = e.target;
+  if (!cb.matches('.pick input')) return;
+  const cat = cb.dataset.cat;
+  if (cb.checked) {
+    document.querySelectorAll(`input[data-cat="${cat}"]`).forEach(other => {
+      if (other !== cb && other.checked) { other.checked = false; other.closest(".card").classList.remove("picked"); }
+    });
+    cb.closest(".card").classList.add("picked");
+    picked.set(cat, { room:cb.dataset.room, ci:+cb.dataset.ci, oi:+cb.dataset.oi });
+  } else {
+    cb.closest(".card").classList.remove("picked");
+    picked.delete(cat);
+  }
+  syncTray();
+});
+
+function optAt(p){ return ROOMS.find(r=>r.id===p.room).cats[p.ci]; }
+function optObj(p){ return optAt(p).opts[p.oi]; }
+function optQty(p){ return optAt(p).qty || 1; }
+
+function syncTray(){
+  const n = picked.size;
+  let total = 0; picked.forEach(p => total += optObj(p).price * optQty(p));
+  tray.count.innerHTML = n
+    ? `${n} pick${n>1?"s":""} <span>— nice, keep going or send when ready</span>`
+    : `0 picks <span>— tap “＋ Pick” on options above</span>`;
+  tray.sub.hidden = n===0;
+  if (n) tray.sub.innerHTML = `≈ ${fmt(total)} <small>materials est.</small>`;
+  tray.review.disabled = tray.email.disabled = $("#emailBtn2").disabled = n===0;
+}
+
+function picksText(){
+  let lines = [`MY PICKS — ${PAGE.client} (1611 Hilltop Dr)`, `${picked.size} items · materials estimate below`, ""];
+  let total = 0;
+  const byRoom = {};
+  picked.forEach(p => { (byRoom[p.room] ||= []).push(p); });
+  Object.keys(byRoom).forEach(rid => {
+    const room = ROOMS.find(r=>r.id===rid);
+    lines.push(`${room.num.toUpperCase()} — ${room.title}`);
+    byRoom[rid].forEach(p => {
+      const o = optObj(p), c = optAt(p), q = optQty(p); total += o.price*q;
+      lines.push(`  • ${c.name.split("·")[0].trim()}: ${o.name} — ${o.est?"~":""}${fmt(o.price)}${o.unit||""}${q>1?` ×${q} = ~${fmt(o.price*q)}`:""} (Model ${o.model}${o.int&&o.int!=="—"?" / Internet #"+o.int:""})`);
+    });
+    lines.push("");
+  });
+  lines.push(`MATERIALS ESTIMATE: ~${fmt(total)} (materials only, before labor/other costs — final in written quote)`);
+  lines.push("", "Notes for Justin: ");
+  return lines.join("\n");
+}
+
+function openEmail(){
+  const subject = encodeURIComponent(`My product selections — ${PAGE.client}`);
+  let body = picksText();
+  if (body.length > 1600) body = body.substring(0,1600) + "…\n(see attached/pasted full list)";
+  window.location.href = `mailto:${PAGE.emailTo}?subject=${subject}&body=${encodeURIComponent(body)}`;
+}
+
+/* ===== drawer ===== */
+const drawer = $("#drawer");
+function renderDrawer(){
+  const list = $("#pickList");
+  if (!picked.size){ list.innerHTML = `<div class="empty">Nothing picked yet — close this and tap “＋ Pick” on any option.</div>`; $("#totRow").style.display="none"; return; }
+  $("#totRow").style.display="flex";
+  let html = "", total = 0;
+  const byRoom = {}; picked.forEach((p,cat)=>{ (byRoom[p.room] ||= []).push({p,cat}); });
+  Object.keys(byRoom).forEach(rid => {
+    const room = ROOMS.find(r=>r.id===rid);
+    html += `<div class="pickgroup"><div class="pg-title">${room.num} — ${room.title}</div>`;
+    byRoom[rid].forEach(({p,cat}) => {
+      const o = optObj(p), c = optAt(p), q = optQty(p); total += o.price*q;
+      html += `<div class="pickrow"><div class="nm"><b>${o.name}</b><i>${c.name.split("·")[0].trim()} — Model ${o.model}${o.int&&o.int!=="—"?" · Internet #"+o.int:""}</i></div><div class="pr">${o.est?"~":""}${fmt(o.price)}${o.unit||""}${q>1?`<br><span style="font-weight:600;color:var(--mut);font-size:11px">×${q} = ~${fmt(o.price*q)}</span>`:""}</div><button class="rm" data-cat="${cat}" aria-label="remove">×</button></div>`;
+    });
+    html += `</div>`;
+  });
+  list.innerHTML = html;
+  $("#totAmt").textContent = "~" + fmt(total);
+}
+$("#reviewBtn").onclick = () => { renderDrawer(); drawer.classList.add("open"); };
+$("#scrim").onclick = () => drawer.classList.remove("open");
+document.addEventListener("click", e => {
+  const rm = e.target.closest(".rm");
+  if (!rm) return;
+  const cat = rm.dataset.cat;
+  const cb = document.querySelector(`input[data-cat="${cat}"]:checked`);
+  if (cb){ cb.checked=false; cb.closest(".card").classList.remove("picked"); }
+  picked.delete(cat); syncTray(); renderDrawer();
+});
+$("#emailBtn").onclick = openEmail;
+$("#emailBtn2").onclick = openEmail;
+
+/* ===== clipboard helpers ===== */
+function toast(msg){ const t=$("#toast"); t.textContent=msg; t.classList.add("show"); setTimeout(()=>t.classList.remove("show"),2400); }
+async function copyText(txt){
+  try{ await navigator.clipboard.writeText(txt); return true; }
+  catch(e){ const ta=document.createElement("textarea"); ta.value=txt; document.body.appendChild(ta); ta.select(); try{document.execCommand("copy")}catch(_){}; ta.remove(); return true; }
+}
+async function copyHtml(html, plain){
+  try{
+    const item = new ClipboardItem({ "text/html": new Blob([html],{type:"text/html"}), "text/plain": new Blob([plain],{type:"text/plain"}) });
+    await navigator.clipboard.write([item]); return "html";
+  }catch(e){ await copyText(plain); return "plain"; }
+}
+
+/* ===== gmail-ready visual email (table layout, inline styles) ===== */
+function buildEmailHtml(){
+  const td='style="padding:9px 12px;border-bottom:1px solid #e2e8f0;font-size:13px;color:#334155;vertical-align:top"';
+  let rows = "";
+  picked.forEach(p=>{
+    const o=optObj(p), c=optAt(p), room=ROOMS.find(r=>r.id===p.room), q=optQty(p);
+    rows += `<tr><td ${td}>${room.num}: ${c.name.split("·")[0].trim()}</td><td ${td}><b>${o.name}</b><br><span style="color:#64748b;font-size:11.5px">Model ${o.model}${o.int&&o.int!=="—"?" · Internet #"+o.int:""}</span></td><td ${td} style="white-space:nowrap;font-weight:700;color:#0f172a">${o.est?"~":""}${fmt(o.price)}${o.unit||""}${q>1?` ×${q}`:""}</td></tr>`;
+  });
+  if(!rows) rows = `<tr><td ${td} colspan="3">Browse the full lookbook &amp; make selections at the link below.</td></tr>`;
+  return `<div style="background:#f1f5f9;padding:20px 0"><table role="presentation" width="600" align="center" cellpadding="0" cellspacing="0" style="background:#ffffff;border-radius:12px;overflow:hidden;font-family:Arial,Helvetica,sans-serif">
+  <tr><td style="background:#0f172a;padding:22px 26px;border-bottom:4px solid #3b82f6">
+    <div style="color:#93c5fd;font-size:11px;letter-spacing:2px;text-transform:uppercase">Watts Safety Installs · Home Depot Pro Referral Partner · NE Reg #54690-26</div>
+    <div style="color:#ffffff;font-size:22px;font-weight:bold;margin-top:6px">Product Selection Lookbook — ${PAGE.client}</div>
+    <div style="color:#cbd5e1;font-size:13px;margin-top:4px">1611 Hilltop Dr, Lincoln, NE 68521</div>
+  </td></tr>
+  <tr><td style="padding:18px 26px 8px;font-size:14px;color:#334155">Hi Cindy — browse your full interactive lookbook anytime at the link below, and here are the selections made so far. Prices shown are materials only.</td></tr>
+  <tr><td style="padding:8px 26px"><a href="${PAGE.liveUrl}" style="display:inline-block;background:#1e3a8a;color:#ffffff;text-decoration:none;font-weight:bold;font-size:14px;padding:12px 22px;border-radius:8px">Open the interactive lookbook →</a></td></tr>
+  <tr><td style="padding:14px 26px 6px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #e2e8f0;border-radius:8px;overflow:hidden">
+    <tr style="background:#f1f5f9"><td ${td} style="font-weight:700;color:#0f172a">Category</td><td ${td} style="font-weight:700;color:#0f172a">Selection</td><td ${td} style="font-weight:700;color:#0f172a">Materials</td></tr>
+    ${rows}
+  </table></td></tr>
+  <tr><td style="padding:14px 26px 24px;font-size:12px;color:#64748b">Justin Watts · Watts Safety Installs · (405) 410-6402 · Justin.Watts@wattsatpcontractor.com<br>Reply to this email or tap “Email My Selections” in the lookbook when you're ready.</td></tr>
+  </table></div>`;
+}
+
+/* ===== wire up utility buttons ===== */
+$("#copyEmail").onclick = async () => {
+  const html = buildEmailHtml();
+  const mode = await copyHtml(html, "Product lookbook for " + PAGE.client + ": " + PAGE.liveUrl);
+  toast(mode==="html" ? "Visual email copied — paste straight into Gmail" : "Copied link version — paste into Gmail");
+};
+$("#copySms").onclick = async () => { await copyText(PAGE.sms); toast("SMS text copied — ready to text Cindy"); };
+$("#copyPicks").onclick = async () => { await copyText(picksText()); toast("Picks copied — paste anywhere"); };
+
+document.getElementById("yr").textContent = new Date().getFullYear();
+syncTray();
+</script>
+</body>
+</html>

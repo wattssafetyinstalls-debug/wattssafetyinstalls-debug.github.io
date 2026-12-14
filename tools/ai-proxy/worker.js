@@ -1328,17 +1328,15 @@ async function handleLiveToken(request, env, corsHeaders) {
     if (await env.CONTRACTS.get(rlKey)) {
       return jsonResponse({ error: 'Slow down — try again in a moment' }, 429, corsHeaders);
     }
-    await env.CONTRACTS.put(rlKey, '1', { expirationTtl: 45 });
+    await env.CONTRACTS.put(rlKey, '1', { expirationTtl: 60 });
   }
   const res = await fetch('https://generativelanguage.googleapis.com/v1alpha/auth_tokens?key=' + env.GEMINI_API_KEY, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      config: {
-        uses: 1,
-        expireTime: new Date(Date.now() + 30 * 60000).toISOString(),
-        newSessionExpireTime: new Date(Date.now() + 120000).toISOString()
-      }
+      uses: 1,
+      expireTime: new Date(Date.now() + 30 * 60000).toISOString(),
+      newSessionExpireTime: new Date(Date.now() + 120000).toISOString()
     })
   });
   const json = await res.json();

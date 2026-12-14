@@ -682,6 +682,11 @@
       '#bgai-send{background:linear-gradient(135deg,#3498db,#2563eb);border:none;color:#fff;width:44px;height:44px;border-radius:12px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:18px;transition:all 0.2s;flex-shrink:0}' +
       '#bgai-send:hover{transform:translateY(-1px);box-shadow:0 4px 16px rgba(52,152,219,0.3)}' +
       '#bgai-send:disabled{opacity:0.4;cursor:default;transform:none;box-shadow:none}' +
+      '#bgai-mic{background:#0d1929;border:1px solid #1a2540;color:#8fa3bc;width:44px;height:44px;border-radius:12px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:17px;transition:all 0.2s;flex-shrink:0}' +
+      '#bgai-mic:hover{border-color:#3498db;color:#3498db}' +
+      '#bgai-mic.live{background:linear-gradient(135deg,#dc2626,#b91c1c);border-color:#ef4444;color:#fff;animation:bgaiMicPulse 1.4s ease infinite}' +
+      '@keyframes bgaiMicPulse{0%,100%{box-shadow:0 0 0 0 rgba(220,38,38,.45)}50%{box-shadow:0 0 0 9px rgba(220,38,38,0)}}' +
+      '#bgai-vstatus{font-size:10px;color:#4ade80;text-align:center;padding:4px 10px 0;display:none;flex-shrink:0;letter-spacing:.03em}' +
 
       /* Mobile */
       '@media(max-width:600px){#bgai-panel{right:6px;left:6px;width:auto;bottom:80px;height:75vh}#bgai-panel.expanded{top:0;left:0;right:0;bottom:0;border-radius:0}}';
@@ -724,8 +729,10 @@
       '</div>' +
       '<div id="bgai-acts">' + actBtns + '</div>' +
       '<div id="bgai-msgs"></div>' +
+      '<div id="bgai-vstatus"></div>' +
       '<div id="bgai-irow">' +
         '<textarea id="bgai-in" placeholder="Ask me anything \u2014 pricing, materials, codes, step-by-step, scope review..." rows="1"></textarea>' +
+        '<button id="bgai-mic" title="Voice mode — talk, I answer out loud">🎤</button>' +
         '<button id="bgai-send">\u27A4</button>' +
       '</div>';
     document.body.appendChild(panel);
@@ -769,6 +776,10 @@
       }
     });
     document.getElementById('bgai-in').addEventListener('input', function() { autoSize(this); });
+
+    document.getElementById('bgai-mic').addEventListener('click', function() {
+      if (_voiceOn) stopVoiceMode(); else startVoiceMode();
+    });
 
     // Quick action buttons
     document.querySelectorAll('.bgai-act').forEach(function(b) {
@@ -835,10 +846,12 @@
         loadBtn.style.cssText = 'background:linear-gradient(135deg,#e67e22,#f39c12);border:none;color:#fff;padding:5px 12px;border-radius:6px;font-size:11px;cursor:pointer;font-weight:700';
         loadBtn.textContent = '\uD83D\uDCE5 Load into BidGen';
         loadBtn.onclick = function() {
+          _pendingLoad = null;
           var id = _aiLoadIntoBidGen(jsonData);
           if (id) { loadBtn.textContent = '\u2705 Loaded as ' + id; loadBtn.disabled = true; loadBtn.style.background = '#27ae60'; }
         };
         acts.appendChild(loadBtn);
+        _pendingLoad = loadBtn;
       }
 
       // Copy
@@ -923,8 +936,9 @@
      SEND MESSAGE
      ================================================================ */
   var _busy = false;
+  var _voiceOn = false, _rec = null, _pendingLoad = null;
 
-  function sendMessage(text, isAction, actionLabel) {
+  function sendMessage(text, isAction, actionLabel, voiceMode) {
     if (_busy) return;
     _busy = true;
     document.getElementById('bgai-send').disabled = true;
@@ -942,7 +956,7 @@
 
     // Build message with context for non-action messages
     var fullMsg = text;
-    if (!isAction) {
+    if (!isAction || voiceMode) {
       var ctx = getBidContext();
       if (ctx) fullMsg = text + '\n\n[Current Bid Data]\n' + ctx;
     }
@@ -959,14 +973,146 @@
       addBotMsg(reply);
       _hist.push({ role: 'model', parts: [{ text: reply }] });
       trackEvent('bidgen_ai_chat', { q: text.substring(0, 120), msgs: _hist.length });
+      if (_voiceOn) speakReply(reply);
     }).catch(function(err) {
       clearTimer();
       addBotMsg('**Connection issue.** ' + (err.name === 'AbortError' ? 'Request timed out (2 min limit). Try a simpler question or check your internet.' : 'Error: ' + err.message + '. Try again in a moment.'));
       trackEvent('bidgen_ai_error', { error: err.message });
+      if (_voiceOn) speakReply('Connection issue. Try again in a moment.');
     }).finally(function() {
       _busy = false;
       document.getElementById('bgai-send').disabled = false;
     });
+  }
+
+  /* ================================================================
+     VOICE MODE — two-way hands-free loop (Chrome / Edge / Android)
+     Mic on → listen → send → speak reply → listen again.
+     Say "yes" when a Load button is showing and it loads itself.
+     ================================================================ */
+
+  function _voiceSupported() {
+    return !!(window.SpeechRecognition || window.webkitSpeechRecognition) && !!window.speechSynthesis;
+  }
+
+  function _vstatus(msg) {
+    var st = document.getElementById('bgai-vstatus');
+    if (!st) return;
+    if (msg) { st.textContent = msg; st.style.display = 'block'; }
+    else { st.style.display = 'none'; }
+  }
+
+  function startVoiceMode() {
+    if (!_voiceSupported()) {
+      addBotMsg('**Voice needs Chrome or Edge** (desktop or Android). This browser can\'t do speech recognition.');
+      return;
+    }
+    _voiceOn = true;
+    var m = document.getElementById('bgai-mic');
+    if (m) { m.classList.add('live'); m.title = 'Voice mode ON — tap to stop'; }
+    if (!_open) togglePanel();
+    if (window.speechSynthesis) { try { speechSynthesis.getVoices(); } catch (e) {} }
+    startListening();
+  }
+
+  function stopVoiceMode() {
+    _voiceOn = false;
+    _pendingLoad = null;
+    if (_rec) { _rec.onend = null; _rec.onerror = null; try { _rec.stop(); } catch (e) {} _rec = null; }
+    if (window.speechSynthesis) try { speechSynthesis.cancel(); } catch (e) {}
+    var m = document.getElementById('bgai-mic');
+    if (m) { m.classList.remove('live'); m.title = 'Voice mode — talk, I answer out loud'; }
+    _vstatus(null);
+  }
+
+  function startListening() {
+    if (!_voiceOn) return;
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    _rec = new SR();
+    _rec.lang = 'en-US';
+    _rec.interimResults = true;
+    _rec.continuous = false;
+    var inp = document.getElementById('bgai-in');
+    _vstatus('🎙 Listening…');
+    var typed = inp.value, finalTxt = '';
+
+    _rec.onresult = function(e) {
+      var interim = '';
+      for (var i = e.resultIndex; i < e.results.length; i++) {
+        if (e.results[i].isFinal) finalTxt += e.results[i][0].transcript;
+        else interim += e.results[i][0].transcript;
+      }
+      inp.value = (typed ? typed + ' ' : '') + finalTxt + interim;
+      autoSize(inp);
+    };
+
+    _rec.onend = function() {
+      var said = (finalTxt || '').trim();
+      _rec = null;
+      if (!_voiceOn) return;
+      if (said) {
+        inp.value = '';
+        autoSize(inp);
+        // "yes" while a Load button is on screen = load it
+        if (_pendingLoad && /^(yes|yeah|yep|yup|sure|ok|okay|load|do it|go|confirm|perfect|sounds good|send|fine)/i.test(said)) {
+          var b = _pendingLoad;
+          _pendingLoad = null;
+          addUserMsg('Yes — load it.');
+          try { b.click(); } catch (e) {}
+          speak('Done, it\'s loaded into the bid. What\'s next?', function() {
+            if (_voiceOn) { _vstatus('🎙 Listening…'); startListening(); }
+          });
+          return;
+        }
+        _pendingLoad = null;
+        _vstatus('⏳ Thinking…');
+        sendMessage(said +
+          '\n\n[Voice conversation — reply in under 60 words, plain speech, NO markdown, tables or bullets. If you prepared bid data, put the bidgen-json code block at the very END after your spoken reply, and end your spoken reply with "Say yes and I will load it."]',
+          true, said, true);
+      } else {
+        startListening();
+      }
+    };
+
+    _rec.onerror = function(e) {
+      if (e && (e.error === 'not-allowed' || e.error === 'service-not-allowed')) {
+        addBotMsg('**Mic blocked.** Allow microphone access for this site, then tap 🎤 again.');
+        stopVoiceMode();
+      }
+    };
+
+    try { _rec.start(); } catch (e) {}
+  }
+
+  function speakReply(text) {
+    speak(text, function() {
+      if (_voiceOn) { _vstatus('🎙 Listening…'); startListening(); }
+    });
+  }
+
+  function speak(text, onend) {
+    if (!window.speechSynthesis) { if (onend) onend(); return; }
+    try { speechSynthesis.cancel(); } catch (e) {}
+    var clean = text
+      .replace(/```[\s\S]*?```/g, ' ')
+      .replace(/[#*_`>|]/g, ' ')
+      .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+      .replace(/[^\x00-\x7F]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+    if (!clean) { if (onend) onend(); return; }
+    if (clean.length > 900) clean = clean.substring(0, 900) + ' — more in the chat.';
+    var u = new SpeechSynthesisUtterance(clean);
+    u.rate = 1.04;
+    var vs = speechSynthesis.getVoices() || [];
+    var pick = null;
+    for (var i = 0; i < vs.length; i++) { if (/Google US English/i.test(vs[i].name)) { pick = vs[i]; break; } }
+    if (!pick) for (var j = 0; j < vs.length; j++) { if (/en[-_]US/i.test(vs[j].lang) && /natural|neural|online|aria|jenny|guy/i.test(vs[j].name)) { pick = vs[j]; break; } }
+    if (!pick) for (var k = 0; k < vs.length; k++) { if (/en[-_]US/i.test(vs[k].lang)) { pick = vs[k]; break; } }
+    if (pick) u.voice = pick;
+    u.onend = onend || null;
+    u.onerror = onend || null;
+    speechSynthesis.speak(u);
   }
 
   /* ================================================================

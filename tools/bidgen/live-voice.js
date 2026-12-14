@@ -250,7 +250,16 @@
     }));
   }
 
-  function connect(modelIdx, token) {
+  function mintToken(pin) {
+    return fetch(PROXY + '/live-token?pin=' + encodeURIComponent(pin))
+      .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+      .then(function (res) {
+        if (!res.ok || !res.j.token) throw new Error(res.j.error || 'no token');
+        return res.j.token;
+      });
+  }
+
+  function connect(modelIdx, token, pin) {
     var url = WS_URL + '?access_token=' + encodeURIComponent(token);
     var setupDone = false, failed = false;
 
@@ -302,24 +311,30 @@
     };
 
     ws.onerror = function () { failed = true; };
-    ws.onclose = function () {
+    ws.onclose = function (e) {
       var wasSetup = setupDone;
+      var why = (e && e.code ? e.code : '') + (e && e.reason ? ' ' + e.reason : '');
+      if (!wasSetup) console.warn('[BidGenLive] closed before setup:', LIVE_MODELS[modelIdx], why || 'no reason');
       teardown();
-      if (!wasSetup && !failed && modelIdx + 1 < LIVE_MODELS.length) {
-        connect(modelIdx + 1, token); // try next model id
-      } else if (!wasSetup && failed && modelIdx + 1 < LIVE_MODELS.length) {
-        connect(modelIdx + 1, token);
+      if (!wasSetup && modelIdx + 1 < LIVE_MODELS.length) {
+        mintToken(pin).then(function (t) { connect(modelIdx + 1, t, pin); })
+          .catch(function () { liveFail('token'); });
       } else if (!wasSetup) {
-        status(null);
-        setMic(false);
-        botMsg('**Live voice could not connect.** Falling back to basic voice mode.');
-        if (onFallback) onFallback();
+        liveFail(why || 'connection closed');
       } else {
         status(null);
         setMic(false);
         botMsg('*Live voice session ended.*');
       }
     };
+  }
+
+  function liveFail(why) {
+    status(null);
+    setMic(false);
+    botMsg('**Live voice could not connect** (' + why + '). Falling back to basic voice mode. ' +
+      'If this keeps happening, try an Incognito window — an extension or antivirus may be blocking the connection.');
+    if (onFallback) onFallback();
   }
 
   function teardown() {
@@ -347,12 +362,8 @@
     status('⏳ Connecting to live voice…');
     playCtx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 24000 });
 
-    fetch(PROXY + '/live-token?pin=' + encodeURIComponent(pin))
-      .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
-      .then(function (res) {
-        if (!res.ok || !res.j.token) throw new Error(res.j.error || 'no token');
-        connect(0, res.j.token);
-      })
+    mintToken(pin)
+      .then(function (token) { connect(0, token, pin); })
       .catch(function (err) {
         connecting = false;
         if (playCtx) { try { playCtx.close(); } catch (e) {} playCtx = null; }
